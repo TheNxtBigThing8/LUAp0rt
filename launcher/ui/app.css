@@ -311,3 +311,12 @@ table.roms tr.unchecked td.sel { opacity: 1; }
 .logs-title { white-space: nowrap; }
 .logs-title .muted { text-transform: none; letter-spacing: 0; font-weight: 500; margin-left: 6px; }
 .card-logs.collapsed .tabs { display: none; }
+
+/* games the console has that are not in the local folder */
+.roms tr.console-only td { color: var(--ink-3); font-style: italic; }
+.roms tr.console-only td.file { font-style: normal; }
+
+/* the one button that removes files from the console */
+.btn-danger { border-color: rgba(255,107,122,.45); color: #ff6b7a; }
+.btn-danger:hover:not(:disabled) { background: rgba(255,107,122,.12); border-color: #ff6b7a; }
+.btn-danger:disabled { opacity: .45; }

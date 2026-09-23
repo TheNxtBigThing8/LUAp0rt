@@ -117,7 +117,7 @@
 
     <!-- ============ LEFT: LIBRARY ============ -->
     <div class="how-box">
-      <div class="note note-how"><b>How this works:</b> tick the games to include. When you press <b>Launch</b>, the checked games are sent to the console first, then LUAp0rt starts. A game is <b>skipped automatically</b> if this launcher already sent that exact file, or the console reported it present with the same size in this session, so nothing is uploaded twice. Unchecked games are simply left alone.</div>
+      <div class="note note-how"><b>How this works:</b> tick the games to include. When you press <b>Launch</b>, the checked games are sent to the console first, then LUAp0rt starts. A game is <b>skipped automatically</b> if this launcher already sent that exact file, or the console reported it present with the same size in this session, so nothing is uploaded twice. Unselected games are simply left alone. <b>Send selected ROMs</b> does the sending without launching; <b>Clear selected ROMs</b> removes the selected games from the console (it asks first, your PC copies stay, and it deselects them so they are not sent back). The box in the table header selects every row.</div>
     </div>
     <section class="card card-library">
       <div class="card-head">
@@ -129,20 +129,21 @@
         <input id="rom-dir" class="input" type="text" placeholder="Pick the folder that holds your .gba files" spellcheck="false">
         <button id="btn-rom-browse" class="btn btn-ghost" title="Point the library at a different folder. This replaces the current list.">Change ROMs folder…</button>
       </div>
-      <div id="drop-hint" class="drop-hint" hidden>Drop to copy into the ROM folder</div>
+      <div id="drop-hint" class="drop-hint" hidden>Drop to add to the ROM folder and send to the console (a folder is created if none is set)</div>
       <div class="lib-add">
         <div class="lib-add-text">
-          <b>Add games:</b> drag &amp; drop <code>.gba</code> files anywhere on this list and they are copied into your ROM folder.
-          Or open the folder, put the files in yourself, then rescan:
+          <b>Add games:</b> drag &amp; drop <code>.gba</code> files anywhere on this list: they are copied into your ROM folder and sent to the console right away (the loader must be listening).
+          Or open the folder, put the files in yourself, then rescan. <b>Rescan</b> also asks the console what it has (the loader must be armed):
         </div>
         <div class="lib-add-actions">
           <button id="btn-rom-open" class="btn btn-ghost btn-sm" title="Open the ROM folder in Explorer">Open folder</button>
-          <button id="btn-rescan" class="btn btn-ghost btn-sm" title="Read the folder again">Rescan</button>
+          <button id="btn-rescan" class="btn btn-ghost btn-sm" title="Read the folder again and ask the console what is in /temp0 (the loader must be armed)">Rescan</button>
         </div>
       </div>
       <div class="lib-toolbar">
-        <button id="btn-check-all" class="btn btn-ghost btn-sm" title="Include every game with the next launch">Check all</button>
-        <button id="btn-uncheck-all" class="btn btn-ghost btn-sm" title="Include no games with the next launch">Uncheck all</button>
+        <button id="btn-delete-console" class="btn btn-ghost btn-sm btn-danger" title="Delete the selected games from the console. Asks first; your PC copies stay." hidden>Clear selected ROMs</button>
+        <span class="tb-sep"></span>
+        <button id="btn-send-all" class="btn btn-secondary btn-sm" title="Send the selected games that are not on the console yet, without launching. The loader must be listening.">Send selected ROMs</button>
       </div>
 
 
@@ -154,12 +155,12 @@
         <table class="roms" id="rom-table">
           <thead>
             <tr>
-              <th class="sel" title="Checked games are sent to the console when you press Launch, unless already there"><input type="checkbox" id="sel-all" title="Check / uncheck all"></th>
+              <th class="sel" title="Checked games are sent to the console when you press Launch, unless already there. Checked games the console has can be deleted from it with the button above."><input type="checkbox" id="sel-all" title="Select / deselect every game, including the grey console-only rows"></th>
               <th>Game</th>
               <th>File</th>
               <th class="num">Size</th>
               <th>Code</th>
-              <th title="Verified from the console's own /temp0 report, which arrives each time LUAp0rt launches">On console <span class="th-hint">updates when LUAp0rt launches</span></th>
+              <th title="Verified by the console itself: through the loader (Rescan, and after every send) or from its own /temp0 report when LUAp0rt launches">On console <span class="th-hint">Rescan checks · updates at launch</span></th>
             </tr>
           </thead>
           <tbody id="rom-rows"></tbody>
@@ -170,7 +171,7 @@
       <div id="console-only" class="note" hidden></div>
       <div class="card-foot muted">
         Files that do not end in <code>.gba</code> (any case) are ignored.
-        <span id="console-foot">"On console" comes only from the console's own <code>/temp0</code> report, logged each time the emulator starts, and only within this session.</span>
+        <span id="console-foot">"On console" comes only from the console itself: a check through the Lua loader (<b>Rescan</b>, and automatically after every send) or its own <code>/temp0</code> report when the emulator starts. Only within this session.</span>
       </div>
     </section>
 
@@ -209,7 +210,7 @@
           <li data-k="loader"><span class="ck"></span>
             <span>Lua loader listening on TCP 9026 <span id="loader-text" class="muted"></span></span>
             <span class="li-tools">
-              <label class="check small" title="Every 20 s: connect to the loader port, send nothing, close with a reset. Paused while sending and while the payload runs. Turn off if your loader reacts badly to an empty connection."><input type="checkbox" id="probe-loader" checked><span>auto-probe</span></label>
+              <label class="check small" title="Optional. Every 20 s: connect to the loader port, send nothing, close with a reset. Off by default: one console was seen refusing scripts after such connections."><input type="checkbox" id="probe-loader"><span>auto-probe</span></label>
               <button id="btn-probe" class="btn btn-ghost btn-sm" title="Probe the loader port once now">Probe</button>
             </span>
           </li>

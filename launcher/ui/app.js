@@ -15,8 +15,7 @@
     activeTab: "console",
     pingBusy: false,
     failCount: 0,
-    stopped: false,
-  };
+    stopped: false, delSel: new Set(), deleting: false };
 
   // ------------------------------------------------------------ HTTP
   async function api(path, body) {
@@ -145,12 +144,13 @@
     if (!c.ip_valid) {
       tile("tile-console", "muted", "No address", "enter the PS5 IP in the top bar");
       setPill("muted", "Console: no address");
-    } else if (logAge != null && logAge < 30) {
-      tile("tile-console", "good", "Payload running", "log from " + c.log.last_from + " " + fmtAge(logAge));
-      setPill("good", "Console: payload logging (" + fmtAge(logAge) + ")");
+    } else if (c.payload_active) {
+      tile("tile-console", "good", "Emulator running", (c.payload && c.payload.detail ? c.payload.detail : "payload logging") + (logAge != null ? " · log " + fmtAge(logAge) : ""));
+      setPill("good", "Console: emulator running");
     } else if (pingOk && pingAge != null && pingAge < 3 * c.auto_ping) {
-      const ldl = c.loader && c.loader.state === "ok" ? " · loader listening" : (c.loader && c.loader.state === "bad" ? " · loader NOT listening" : "");
-      tile("tile-console", c.loader && c.loader.state === "bad" ? "warn" : "good", "Reachable", c.ip + " · ping " + c.ping.ms + " ms" + ldl);
+      const lds = c.loader ? c.loader.state : "";
+      const ldl = lds === "ok" ? " · loader listening" : lds === "bad" ? " · loader NOT listening" : lds === "running" ? " · emulator running" : "";
+      tile("tile-console", lds === "bad" ? "warn" : "good", "Reachable", c.ip + " · ping " + c.ping.ms + " ms" + ldl);
       setPill("good", "Console: reachable");
     } else if (c.ping && c.ping.ok === false && pingAge != null && pingAge < 3 * c.auto_ping) {
       tile("tile-console", "bad", "No ping reply", c.ip + " did not answer · retrying every " + c.auto_ping + " s");
@@ -198,7 +198,14 @@
     // ---- library
     renderLibrary(d);
     const lib = d.roms;
-    $("btn-check-all").disabled = $("btn-uncheck-all").disabled = !(lib && lib.ok && lib.count > 0);
+    const sendable = lib && lib.ok ? lib.to_send : 0;
+    const anyChecked = lib && lib.ok && lib.checked > 0;
+    $("btn-send-all").disabled = !(up && up.available && c.ip_valid && anyChecked) || state.jobRunning;
+    $("btn-send-all").textContent = sendable > 0 ? "Send selected ROMs (" + sendable + ")" : "Send selected ROMs";
+    $("btn-send-all").title = !c.ip_valid ? "Set the PS5 address first" : sendable > 0 ?
+      "Send the checked games that are not on this console yet, without launching (the BIOS goes with Launch)" :
+      "Everything checked is recorded as already on this console. Click to send anyway.";
+    $("btn-send-all").hidden = !(up && up.available);
     const lr = $("launch-roms");
     if (lib && lib.ok && lib.count > 0) {
       lr.hidden = false;
@@ -217,10 +224,10 @@
     setCheck(ck, "ip", c.ip_valid ? "ok" : "bad");
     setCheck(ck, "payload", p && p.ok && (p.verified || cfg.allow_unverified) ? "ok" : "bad");
     const ld = c.loader || { state: "manual", text: "" };
-    const ldCls = { ok: "ok", bad: "bad", hold: "hold", stale: "stale", off: "manual" }[ld.state] || "manual";
+    const ldCls = { ok: "ok", bad: "bad", running: "bad", hold: "hold", stale: "stale", off: "manual" }[ld.state] || "manual";
     setCheck(ck, "loader", ldCls);
     $("loader-text").textContent = ld.text ? "· " + ld.text : "";
-    $("probe-loader").checked = cfg.probe_loader !== false;
+    $("probe-loader").checked = cfg.probe_loader === true;
     $("btn-probe").disabled = !c.ip_valid || state.jobRunning;
     const scan = d.console_scan || {};
     if (scan.when && !scan.failed) {
@@ -232,10 +239,10 @@
       const biosText = sb.present ? "BIOS found at " + sb.path + (sb.size_ok === false ? " but wrong size" : "") :
         (biosBad ? "BIOS not found at either console path" : "BIOS is checked by the console when the first game loads");
       setCheck(ck, "files", (scan.available > 0 && !biosBad) ? "ok" : "bad");
-      ck.querySelector('[data-k="files"]').title = "From the console's own scan: " + scan.available + " playable ROM(s) · " + biosText;
+      ck.querySelector('[data-k="files"]').title = (scan.source === "verify" ? "From the console check through the loader: " : "From the console's own boot report: ") + scan.available + " playable ROM(s) · " + biosText;
     } else {
       setCheck(ck, "files", "manual");
-      ck.querySelector('[data-k="files"]').title = "Not verified yet: the console reports this when the emulator starts";
+      ck.querySelector('[data-k="files"]').title = "Not verified yet: press Rescan with the loader armed, or launch";
     }
     $("btn-launch").disabled = !d.tools.send || state.jobRunning;
     $("btn-launch").classList.toggle("running", state.jobRunning);
@@ -295,11 +302,16 @@
     const filter = $("rom-filter").value.trim().toLowerCase();
     const up = d.tools.upload && d.tools.upload.available;
     if (!r || !r.ok) {
-      rows.innerHTML = "";
-      empty.hidden = false;
+      const cs0 = (r && r.console) || {};
+      const onlyRows = r && cs0.have_scan && !cs0.failed ? consoleOnlyRows(r, filter) : [];
+      rows.innerHTML = onlyRows.join("");
+      wireDelete(rows, r);
+      syncSelAll(r);
+      empty.hidden = onlyRows.length > 0;
       empty.textContent = r ? r.message : "No ROM folder selected.";
-      note.textContent = "";
-      tile("tile-library", "muted", "No folder", "pick the folder that holds your .gba files");
+      note.textContent = onlyRows.length ? (r.message || "No ROM folder selected") + " \u00b7 showing what the console has in " + d.facts.console_rom_dir + ". Pick a folder to send games." : "";
+      tile("tile-library", "muted", "No folder", onlyRows.length ? (r.console_only || []).length + " game" + ((r.console_only || []).length === 1 ? "" : "s") + " on the console" : "pick the folder that holds your .gba files");
+      renderConsoleLine(d, r, cs0, onlyRows.length);
       return;
     }
     const cap = r.capacity;
@@ -307,57 +319,207 @@
     const onConsole = r.roms.filter((g) => g.console && g.console.present).length;
     const kind = r.count === 0 ? "warn" : (r.over_capacity ? "warn" : "good");
     const scanTime = cs.when ? new Date(cs.when * 1000).toLocaleTimeString([], { hour12: false, hour: "2-digit", minute: "2-digit" }) : null;
+    const onlyCount = (r.console_only || []).length;
     tile("tile-library", kind, r.count + " game" + (r.count === 1 ? "" : "s"),
-      cs.have_scan && !cs.failed ? onConsole + " of " + r.count + " verified on console (scan " + scanTime + ")" :
+      cs.have_scan && !cs.failed ? onConsole + " of " + r.count + " verified on console" + (onlyCount ? " · " + onlyCount + " more there" : "") + " (" + scanTime + ")" :
       "console not verified yet · launch to check" + (r.over_capacity ? " · only the first " + cap + " fit the picker" : ""));
-    const co = $("console-only");
-    if (cs.have_scan && !cs.failed) {
-      const extra = (r.console_only || []).map((f) => f.name + (f.size ? " (" + fmtBytes(f.size) + ")" : ""));
-      co.hidden = false;
-      co.innerHTML = "<b>Console scan " + scanTime + ":</b> " + cs.listed + " ROM" + (cs.listed === 1 ? "" : "s") + " in " + esc(d.facts.console_rom_dir) +
-        ", " + cs.available + " accepted by the picker" +
-        (cs.bios && cs.bios.present ? " · BIOS found at " + esc(cs.bios.path) + (cs.bios.size_ok === false ? " (wrong size)" : "") : (cs.bios && cs.bios.missing ? " · <span class=\"ico-bad\">BIOS not found</span>" : "")) +
-        (extra.length ? "<br>Also on console but not in this folder: " + esc(extra.join(", ")) : "") +
-        " · <span class=\"muted\">updates again each time LUAp0rt launches</span>";
-    } else if (cs.failed) {
-      co.hidden = false;
-      co.textContent = "The payload reported that it could not enumerate " + d.facts.console_rom_dir + " at its last start.";
-    } else {
-      co.hidden = false;
-      co.textContent = "On-console status is not verified yet. It updates automatically when you launch LUAp0rt: the console reports what is in " + d.facts.console_rom_dir + " each time the emulator starts. Nothing is assumed from earlier sessions.";
-    }
+    renderConsoleLine(d, r, cs, (r.console_only || []).length);
     note.textContent = r.over_capacity ?
       "This folder has " + r.count + " ROMs, but the console picker lists at most " + cap + ". Keep /temp0 at " + cap + " or fewer." : "";
 
     const list = r.roms.filter((g) => !filter ||
       (g.name + " " + g.title + " " + g.code).toLowerCase().includes(filter));
-    empty.hidden = list.length > 0;
+    const onlyRows = cs.have_scan && !cs.failed ? consoleOnlyRows(r, filter) : [];
+    empty.hidden = list.length + onlyRows.length > 0;
     empty.textContent = r.count === 0 ? "No .gba files in this folder." : "No games match the filter.";
     rows.innerHTML = list.map((g, i) => {
       const idx = r.roms.indexOf(g);
-      const sentAt = g.uploaded ? new Date(g.uploaded.when * 1000).toLocaleTimeString([], { hour12: false, hour: "2-digit", minute: "2-digit" }) : "";
-      let sent = '<span class="badge" title="The console reports its /temp0 contents each time LUAp0rt launches; verified then.' + (g.upload_state === "current" ? " Sent by this launcher at " + esc(sentAt) + "." : "") + '">○ will verify</span>';
-      if (g.console) {
-        if (g.console.pending) sent = '<span class="badge" title="Sent at ' + esc(sentAt) + ', after the console last reported; verified at the next launch">○ will verify</span>';
-        else if (!g.console.present) sent = '<span class="badge badge-bad" title="Not in the console\'s /temp0 report from this session">✕ verified: not on console</span>';
-        else if (g.console.ok === false) sent = '<span class="badge badge-warn" title="On the console, but the picker rejects it">▲ verified: ' + esc(g.console.reason) + '</span>';
-        else if (!g.console.size_match) sent = '<span class="badge badge-warn" title="Console copy is ' + fmtBytes(g.console.size) + '">▲ verified: different size</span>';
-        else sent = '<span class="badge badge-good" title="Listed by the console\'s own report' + (g.console.size != null ? ", " + fmtBytes(g.console.size) : "") + '">✓ verified</span>';
-      }
-      return '<tr class="' + (idx >= cap ? "over" : "") + (g.checked ? "" : " unchecked") + '"' + (idx >= cap ? ' title="Beyond the picker capacity"' : "") + '>' +
-        '<td class="sel"><input type="checkbox" data-sel="' + esc(g.name) + '"' + (g.checked ? " checked" : "") + ' title="Include with launch"></td>' +
-        '<td class="title">' + esc(g.title || "(no internal title)") + '</td>' +
-        '<td class="file" title="' + esc(g.path) + '">' + esc(g.name) + '</td>' +
-        '<td class="num">' + esc(g.size_h) + '</td>' +
-        '<td class="code">' + esc(g.code || "") + '</td>' +
-        '<td>' + sent + '</td></tr>';
-    }).join("");
+      return romRow(g, idx, cap, sentBadge(g));
+    }).join("") + onlyRows.join("");
     rows.querySelectorAll("input[data-sel]").forEach((cb) => {
       cb.addEventListener("change", () => setChecked([cb.dataset.sel], cb.checked));
     });
+    wireDelete(rows, r);
+    syncSelAll(r);
+  }
+
+  function syncSelAll(r) {
     const all = $("sel-all");
-    all.checked = r.count > 0 && r.checked === r.count;
-    all.indeterminate = r.checked > 0 && r.checked < r.count;
+    const only = (r && r.console_only) || [];
+    const total = (r && r.ok ? r.count : 0) + only.length;
+    const picked = (r && r.ok ? r.checked : 0) + only.filter((f) => state.delSel.has(f.name)).length;
+    all.checked = total > 0 && picked === total;
+    all.indeterminate = picked > 0 && picked < total;
+    all.disabled = total === 0;
+  }
+
+  // what "Delete checked from console" would remove: checked local games the
+  // console reported present, plus console-only rows ticked for deletion
+  function deletable(r) {
+    if (!r) return [];
+    const out = [];
+    (r.roms || []).forEach((g) => { if (g.checked && g.console && g.console.present) out.push(g.name); });
+    const only = new Set((r.console_only || []).map((f) => f.name));
+    state.delSel.forEach((n) => { if (only.has(n) && !out.includes(n)) out.push(n); });
+    return out;
+  }
+
+  function wireDelete(rows, r) {
+    rows.querySelectorAll("input[data-del]").forEach((cb) => {
+      cb.addEventListener("change", () => {
+        if (cb.checked) state.delSel.add(cb.dataset.del); else state.delSel.delete(cb.dataset.del);
+        render();
+      });
+    });
+    const only = new Set((r && r.console_only || []).map((f) => f.name));
+    Array.from(state.delSel).forEach((n) => { if (!only.has(n)) state.delSel.delete(n); });
+    const btn = $("btn-delete-console");
+    const cs = (r && r.console) || {};
+    const names = cs.have_scan && !cs.failed ? deletable(r) : [];
+    btn.hidden = !(cs.have_scan && !cs.failed);
+    btn.disabled = names.length === 0 || state.jobRunning || state.deleting;
+    btn.textContent = state.deleting ? "Clearing\u2026" : (names.length ? "Clear selected ROMs (" + names.length + ")" : "Clear selected ROMs");
+    btn.title = names.length ? "Delete these from the console: " + names.join(", ") + ". Asks first; your PC copies stay. The loader must be armed." :
+      "Select games the console has (verified, or grey console-only rows) to delete them from " + ((state.data && state.data.facts.console_rom_dir) || "/temp0") + ". Your PC copies stay.";
+  }
+
+  async function deleteChecked() {
+    const d = state.data;
+    if (!d || !d.roms) return;
+    const names = deletable(d.roms);
+    if (!names.length) { toast("Nothing to clear: select games the console has.", true); return; }
+    const dir = d.facts.console_rom_dir;
+    if (!window.confirm("Delete " + names.length + " file" + (names.length === 1 ? "" : "s") + " from the console (" + d.config.ps5_ip + ":" + dir + ")?\n\n" +
+      names.join("\n") + "\n\nThis removes them from the console only; your PC copies stay. Cleared games are deselected so the next launch does not send them back.")) return;
+    state.deleting = true;
+    render();
+    try {
+      const r = await api("/api/delete", { names });
+      state.delSel.clear();
+      state.data = r.state;
+      const del = r.delete;
+      const failed = Object.keys(del.failed || {});
+      if (failed.length) toast("Removed " + del.removed.length + ", failed " + failed.length + ": " + failed.map((n) => n + " (" + del.failed[n] + ")").join(", "), true);
+      else toast("Removed " + del.removed.length + " file" + (del.removed.length === 1 ? "" : "s") + " from " + dir + ". Console listed again.");
+    } catch (e) {
+      toast((e.code ? "Cannot delete right now: " : "Delete failed: ") + e.message, true);
+      await refresh(true);
+    }
+    state.deleting = false;
+    render();
+  }
+
+  // rows for games the console has that are not in the local folder
+  function consoleOnlyRows(r, filter) {
+    return (r.console_only || []).filter((f) => !filter || f.name.toLowerCase().includes(filter)).map((f) =>
+      '<tr class="console-only" title="On the console, not in your ROM folder">' +
+      '<td class="sel"><input type="checkbox" data-del="' + esc(f.name) + '"' + (state.delSel.has(f.name) ? " checked" : "") + ' title="Select for deletion from the console"></td>' +
+      '<td class="title muted">on console only</td>' +
+      '<td class="file" title="' + esc(f.path || "") + '">' + esc(f.name) + '</td>' +
+      '<td class="num">' + (f.size != null ? esc(fmtBytes(f.size)) : "?") + '</td>' +
+      '<td class="code"></td>' +
+      '<td>' + (f.ok === false ? '<span class="badge badge-warn" title="On the console, but the picker rejects it">▲ verified: ' + esc(f.reason || "") + '</span>' :
+        '<span class="badge badge-good" title="Reported by the console; there is no copy in your folder">✓ on console</span>') + '</td></tr>');
+  }
+
+  function romRow(g, idx, cap, sent) {
+    return '<tr class="' + (idx >= cap ? "over" : "") + (g.checked ? "" : " unchecked") + '"' + (idx >= cap ? ' title="Beyond the picker capacity"' : "") + '>' +
+      '<td class="sel"><input type="checkbox" data-sel="' + esc(g.name) + '"' + (g.checked ? " checked" : "") + ' title="Include with launch"></td>' +
+      '<td class="title">' + esc(g.title || "(no internal title)") + '</td>' +
+      '<td class="file" title="' + esc(g.path) + '">' + esc(g.name) + '</td>' +
+      '<td class="num">' + esc(g.size_h) + '</td>' +
+      '<td class="code">' + esc(g.code || "") + '</td>' +
+      '<td>' + sent + '</td></tr>';
+  }
+
+  function sentBadge(g) {
+    const sentAt = g.uploaded ? new Date(g.uploaded.when * 1000).toLocaleTimeString([], { hour12: false, hour: "2-digit", minute: "2-digit" }) : "";
+    let sent = '<span class="badge" title="Verified by asking the console: press Rescan while the loader is armed, or launch.' + (g.upload_state === "current" ? " Sent by this launcher at " + esc(sentAt) + "." : "") + '">○ will verify</span>';
+    if (g.console) {
+      if (g.console.pending) sent = '<span class="badge" title="Sent at ' + esc(sentAt) + ', after the console last reported; press Rescan to check now">○ will verify</span>';
+      else if (!g.console.present) sent = '<span class="badge badge-bad" title="Not in the console\'s /temp0 report from this session">✕ verified: not on console</span>';
+      else if (g.console.ok === false) sent = '<span class="badge badge-warn" title="On the console, but the picker rejects it">▲ verified: ' + esc(g.console.reason) + '</span>';
+      else if (!g.console.size_match) sent = '<span class="badge badge-warn" title="Console copy is ' + fmtBytes(g.console.size) + '">▲ verified: different size</span>';
+      else sent = '<span class="badge badge-good" title="Listed by the console\'s own report' + (g.console.size != null ? ", " + fmtBytes(g.console.size) : "") + '">✓ verified</span>';
+    }
+    return sent;
+  }
+
+  function renderConsoleLine(d, r, cs, onlyCount) {
+    const scanTime = cs.when ? new Date(cs.when * 1000).toLocaleTimeString([], { hour12: false, hour: "2-digit", minute: "2-digit" }) : null;
+    const co = $("console-only");
+    if (cs.have_scan && !cs.failed && cs.source === "verify") {
+      co.hidden = false;
+      const dirs = (cs.dirs || []).map((p) => p.split("/").pop() + "/");
+      const misc = dirs.concat(cs.others || []);
+      co.innerHTML = "<b>Console checked " + scanTime + " through the loader:</b> " +
+        (cs.listing ? cs.listed + " game" + (cs.listed === 1 ? "" : "s") + " in " + esc(d.facts.console_rom_dir) +
+            (r.ok ? " (" + cs.present + " of your " + cs.checked + (onlyCount ? ", plus " + onlyCount + " not in your folder, shown in grey" : "") + ")" : "") :
+          cs.present + " of " + cs.checked + " game" + (cs.checked === 1 ? "" : "s") + " from this folder " + (cs.present === 1 ? "is" : "are") + " in " + esc(d.facts.console_rom_dir) + " (the directory could not be listed; names were checked one by one)") +
+        (cs.bios && cs.bios.present ? " · BIOS found at " + esc(cs.bios.path) + (cs.bios.size_ok === false ? " (wrong size)" : "") :
+          (cs.bios && cs.bios.missing ? " · <span class=\"ico-bad\">BIOS not found</span>" : "")) +
+        (cs.absent && cs.absent.length ? "<br>Not on the console: " + esc(cs.absent.join(", ")) : "") +
+        (misc.length ? "<br>Also there, ignored by the picker: " + esc(misc.join(", ")) : "") +
+        (cs.complete ? "" : " · <span class=\"ico-bad\">the reply was cut short; press Rescan again</span>") +
+        " · <span class=\"muted\">Rescan checks again; LUAp0rt's own report replaces it at launch</span>";
+    } else if (cs.have_scan && !cs.failed) {
+      const extra = (r.console_only || []).map((f) => f.name + (f.size ? " (" + fmtBytes(f.size) + ")" : ""));
+      co.hidden = false;
+      co.innerHTML = "<b>Console scan " + scanTime + ":</b> " + cs.listed + " ROM" + (cs.listed === 1 ? "" : "s") + " in " + esc(d.facts.console_rom_dir) +
+        ", " + cs.available + " accepted by the picker" +
+        (cs.bios && cs.bios.present ? " · BIOS found at " + esc(cs.bios.path) + (cs.bios.size_ok === false ? " (wrong size)" : "") : (cs.bios && cs.bios.missing ? " · <span class=\"ico-bad\">BIOS not found</span>" : "")) +
+        (extra.length ? "<br>" + extra.length + " more on the console " + (r.ok ? "not in this folder, shown in grey" : "shown in grey") : "") +
+        " · <span class=\"muted\">updates again each time LUAp0rt launches; Rescan checks now</span>";
+    } else if (cs.failed) {
+      co.hidden = false;
+      co.textContent = "The payload reported that it could not enumerate " + d.facts.console_rom_dir + " at its last start.";
+    } else {
+      co.hidden = false;
+      co.textContent = "On-console status is not verified yet. Press Rescan while the loader is armed to ask the console what is in " + d.facts.console_rom_dir + " now; it is also checked automatically after every send, and the console reports it again each time LUAp0rt launches. Nothing is assumed from earlier sessions.";
+    }
+  }
+
+  // ------------------------------------------------------------ console check
+  async function verifyConsole(quiet) {
+    if (state.verifying) return;
+    state.verifying = true;
+    const btn = $("btn-rescan");
+    btn.disabled = true;
+    btn.textContent = "Checking console\u2026";
+    try {
+      const r = await api("/api/verify", {});
+      state.data = r.state;
+      render();
+      const v = r.verify;
+      toast("Console checked: " + v.present + " of " + v.checked + " game" + (v.checked === 1 ? "" : "s") + " in " + v.dir +
+        (v.bios_present ? (v.bios_size_ok === false ? ", BIOS present but wrong size" : ", BIOS present") : ", BIOS not found") +
+        (v.complete ? "" : " (the reply was cut short)"), v.absent.length > 0 || !v.bios_present);
+    } catch (e) {
+      if (!quiet || e.code) toast((e.code ? "Cannot check the console now: " : "Console check failed: ") + e.message, true);
+      await refresh(true);
+    }
+    state.verifying = false;
+    btn.disabled = false;
+    btn.textContent = "Rescan";
+  }
+
+  // a different console: its own report is gone (the backend drops it), so ask the new one
+  async function ipChanged(value) {
+    const before = state.data ? state.data.config.ps5_ip : "";
+    await saveConfig({ ps5_ip: value });
+    const d = state.data;
+    if (!d || !d.console.ip_valid || d.config.ps5_ip === before) return;
+    toast("Console changed to " + d.config.ps5_ip + ". Checking what it has...");
+    try { const r = await api("/api/ping", {}); if (r.ping && r.ping.ok === false) { await refresh(true); toast("The console at " + d.config.ps5_ip + " is not answering ping.", true); return; } } catch (e) { /* ping optional */ }
+    await verifyConsole(false);
+  }
+
+  async function rescanAndVerify() {
+    const d = await refresh(true);
+    if (!d) return;
+    if (!d.console.ip_valid) { toast("Folder rescanned. Set the PS5 address to check the console too."); return; }
+    if (state.jobRunning) { toast("Folder rescanned. The console is checked once the current job finishes."); return; }
+    await verifyConsole(false);
   }
 
   // ------------------------------------------------------------ selection
@@ -383,15 +545,14 @@
         p.verified ? "SHA-256 matches the frozen release" : "SHA-256 differs from the frozen release. Pick another pair, or allow an unverified payload for development builds.",
       fix: () => { const el = $("payload-list"); el.scrollIntoView({ behavior: "smooth", block: "center" }); el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); } });
     const ps = c.payload || {};
-    const running = ps.state === "running" || ps.state === "starting" ||
-      (c.log && c.log.last_rx_age != null && c.log.last_rx_age < 30);
+    const running = !!c.payload_active;
     if (running) {
       out.push({ key: "running", label: "Emulator already running on the console", state: "bad",
         hint: "Nothing needs launching. To start again: hold L1 + R1 + L2 + R2 to return to the ROM picker, press CIRCLE to exit, then re-arm the loader (Star Wars Racer Revenge > OPTIONS > HALL OF FAME) and press Launch.",
         fixLabel: "Check again", fix: () => wizOpen(3) });
     }
     const lst = cls("loader");
-    out.push({ key: "loader", label: "Lua loader listening on TCP 9026", state: running ? "unknown" : lst === "ok" ? "ok" : lst === "bad" ? "bad" : "unknown",
+    out.push({ key: "loader", label: "Lua loader armed and listening", state: running ? "unknown" : lst === "ok" ? "ok" : lst === "bad" ? "bad" : "unknown",
       hint: running ? "Not listening while the emulator runs (expected)" : (c.loader ? c.loader.text : ""), fix: () => wizOpen(3) });
     const fst = cls("files");
     out.push({ key: "files", label: "BIOS and ROMs on the console", state: fst === "ok" ? "ok" : fst === "bad" ? "bad" : "unknown",
@@ -467,6 +628,29 @@
     } catch (e) { if (isBlocked(e)) openBlocked(e); else toast(e.message, true); }
   }
 
+  async function startSendAll() {
+    const d = state.data;
+    if (!d || !d.roms || !d.roms.ok) return;
+    let list = d.roms.roms.slice(0, d.roms.capacity).filter((g) => g.checked && g.needs_send);
+    let force = false;
+    if (!list.length) {
+      if (!d.roms.checked) { toast("No games are checked", true); return; }
+      if (!window.confirm("Every checked game is recorded as already on this console (" + d.config.ps5_ip + ").\n\nSend them all again anyway? Use this if the console was wiped or the record is wrong.")) return;
+      force = true;
+      list = d.roms.roms.slice(0, d.roms.capacity).filter((g) => g.checked);
+    }
+    const bytes = list.reduce((a, g) => a + g.size, 0);
+    const msg = "Send " + list.length + " game" + (list.length === 1 ? "" : "s") +
+      " (" + (bytes / 1048576).toFixed(1) + " MB) to " + d.config.ps5_ip + ":" + d.facts.console_rom_dir + " without launching?\n\n" +
+      "Only checked games not already on the console are sent (the BIOS goes with Launch); the batch stops at the first failure. The loader must be listening.";
+    if (!force && !window.confirm(msg)) return;
+    try {
+      const r = await api("/api/upload_all", { force: force });
+      beginJob(r.job);
+      toast("Sending: " + r.job.title);
+    } catch (e) { if (isBlocked(e)) openBlocked(e); else toast(e.message, true); }
+  }
+
   function beginJob(job) {
     state.jobRunning = true;
     state.jobNext = 0;
@@ -535,8 +719,7 @@
       next.disabled = wiz.busy || !(r && r.ok && r.count > 0);
     } else if (i === 3) {
       const ps = d.console.payload || {};
-      const running = ps.state === "running" || ps.state === "starting" ||
-        (d.console.log && d.console.log.last_rx_age != null && d.console.log.last_rx_age < 30);
+      const running = !!d.console.payload_active;
       html = '<p class="big">Start the Lua loader on the PlayStation 5, then check it from here.</p>' +
         (running ? wizResult("warn", "<b>The emulator is already running on the console</b> (" + esc(ps.detail || "payload logging") + "). The loader does not listen while it runs. Either keep playing, or exit it first: hold <b>L1 + R1 + L2 + R2</b> to return to the ROM picker, then press <b>CIRCLE</b>. Then arm the loader as below.") : "") +
         '<ol class="steps"><li>Run the <b>Luac0re listener</b>: launch <b>Star Wars Racer Revenge</b>.</li><li>Open <b>OPTIONS</b>.</li><li>Select <b>HALL OF FAME</b>. The loader is now listening on port 9026.</li></ol>' +
@@ -658,8 +841,9 @@
     const colors = { pending: "ico-info", running: "ico-info", done: "ico-good", failed: "ico-bad", cancelled: "ico-warn", skipped: "ico-warn" };
     $("um-rows").innerHTML = prog.map((p) => {
       const ppct = p.size ? Math.min(100, Math.round(100 * (p.sent || 0) / p.size)) : (p.state === "done" ? 100 : 0);
+      const secs = p.secs != null ? " · " + (p.secs >= 60 ? Math.floor(p.secs / 60) + " min " + Math.round(p.secs % 60) + " s" : p.secs.toFixed(0) + " s") : "";
       const meta = p.state === "running" ? fmtBytes(p.sent || 0) + " / " + fmtBytes(p.size) + (p.rate ? " · " + p.rate.toFixed(1) + " MB/s" : "") + " · " + ppct + "%" :
-        p.state === "done" ? fmtBytes(p.size) + " · sent" :
+        p.state === "done" ? fmtBytes(p.size) + " · sent" + secs + (p.secs && p.size ? " · " + (p.size / 1048576 / p.secs).toFixed(1) + " MB/s" : "") :
         p.state === "failed" ? "failed" : p.state === "pending" ? fmtBytes(p.size) + " · waiting" : p.state;
       return '<div class="um-row ' + p.state + '">' +
         '<span class="um-ico ' + (colors[p.state] || "") + '">' + (icons[p.state] || "○") + '</span>' +
@@ -704,8 +888,13 @@
       } else if (state.jobRunning) {
         state.jobRunning = false;
         if (j.cancelled) toast("Job cancelled");
+        const leaked = Math.max(0, ...(j.progress || []).map((p) => p.leaked || 0));
+        const wedged = (j.progress || []).some((p) => p.wedged);
+        if (wedged) toast("The console's Lua loader is wedged: it accepts the connection and then drops it. Close the host game, relaunch it, re-arm the loader, then send again.", true);
+        else if (leaked > 0) toast("Slow sends: the console had " + leaked + " leaked upload listener" + (leaked === 1 ? "" : "s") + " that could not be closed (about " + (10 * leaked) + " s of waiting per file). Relaunch the host game and re-arm the loader to clear them.", true);
         else if (j.rc === 0) toast(j.kind === "launch" || j.kind === "launch_with_roms" ? "Payload sent. Watch the console log." :
-          (j.steps > 1 ? "All " + j.steps + " games sent." : "Upload complete."));
+          (j.steps > 1 ? "All " + j.steps + " games sent. Checking the console\u2026" : "Upload complete. Checking the console\u2026"));
+        if (j.rc === 0 && (j.kind === "upload" || j.kind === "upload_all")) setTimeout(() => refresh(true), 4000);
         else if (j.steps > 1) toast("Batch stopped after " + j.steps_done + " of " + j.steps + " games. See tool output.", true);
         else toast("Job failed (exit " + j.rc + "). See tool output.", true);
         await refresh(true);
@@ -795,7 +984,7 @@
 
   // ------------------------------------------------------------ wiring
   function wire() {
-    $("ip").addEventListener("change", () => saveConfig({ ps5_ip: $("ip").value }));
+    $("ip").addEventListener("change", () => ipChanged($("ip").value));
     $("ip").addEventListener("keydown", (e) => { if (e.key === "Enter") $("ip").blur(); });
     $("rom-dir").addEventListener("change", () => {
       const cur = state.data ? state.data.config.rom_dir : "";
@@ -808,10 +997,20 @@
     $("bios-path").addEventListener("change", () => saveConfig({ bios_path: $("bios-path").value }));
     $("allow-unverified").addEventListener("change", () => saveConfig({ allow_unverified: $("allow-unverified").checked }));
     $("rom-filter").addEventListener("input", () => render());
-    $("btn-rescan").addEventListener("click", () => refresh(true));
-    $("btn-check-all").addEventListener("click", () => saveConfig({ deselected: [] }));
-    $("btn-uncheck-all").addEventListener("click", () => { const d = state.data; if (d && d.roms && d.roms.ok) saveConfig({ deselected: d.roms.roms.map((g) => g.name) }); });
-    $("sel-all").addEventListener("change", () => { const d = state.data; if (d && d.roms && d.roms.ok) saveConfig({ deselected: $("sel-all").checked ? [] : d.roms.roms.map((g) => g.name) }); });
+    $("btn-rescan").addEventListener("click", rescanAndVerify);
+    $("btn-delete-console").addEventListener("click", deleteChecked);
+    $("btn-send-all").addEventListener("click", startSendAll);
+    // the header box selects EVERY row: the folder's games and the grey console-only ones
+    $("sel-all").addEventListener("change", () => {
+      const d = state.data;
+      const r = d && d.roms;
+      if (!r) return;
+      const on = $("sel-all").checked;
+      state.delSel.clear();
+      if (on) (r.console_only || []).forEach((f) => state.delSel.add(f.name));
+      if (r.ok) saveConfig({ deselected: on ? [] : r.roms.map((g) => g.name) });
+      else render();
+    });
     $("btn-quit").addEventListener("click", async () => {
       if (!window.confirm("Stop the LUAp0rt Launcher server? The console keeps running; only this dashboard closes.")) return;
       try { await api("/api/quit", {}); } catch (e) { /* server is going away */ }
@@ -838,8 +1037,7 @@
       dragDepth = 0; card.classList.remove("dragover"); $("drop-hint").hidden = true;
       const files = Array.from(e.dataTransfer.files || []);
       if (!files.length) return;
-      if (!state.data || !state.data.config.rom_dir) { toast("Choose a ROM folder first", true); return; }
-      let added = 0, skipped = [];
+      let added = 0, skipped = [], createdDir = "";
       for (const f of files) {
         if (!f.name.toLowerCase().endsWith(".gba")) { skipped.push(f.name + " (not .gba)"); continue; }
         try {
@@ -853,11 +1051,21 @@
               if (j2.error) { skipped.push(f.name + " (" + j2.error + ")"); continue; }
             } else { skipped.push(f.name + " (kept existing)"); continue; }
           } else if (jr.error) { skipped.push(f.name + " (" + jr.error + ")"); continue; }
+          if (jr.created_dir) createdDir = jr.created_dir;
           added++;
         } catch (err) { skipped.push(f.name + " (" + err.message + ")"); }
       }
       await refresh(true);
-      toast((added ? added + " game" + (added === 1 ? "" : "s") + " added to the folder" : "Nothing added") + (skipped.length ? " · skipped: " + skipped.join(", ") : ""), skipped.length > 0 && !added);
+      toast((added ? added + " game" + (added === 1 ? "" : "s") + " added to " + (createdDir ? "the new folder " + createdDir : "the folder") : "Nothing added") + (skipped.length ? " · skipped: " + skipped.join(", ") : ""), skipped.length > 0 && !added);
+      // A dropped game is an explicit request: send it to the console now.
+      const toSend = files.filter((f) => f.name.toLowerCase().endsWith(".gba") && !skipped.some((x) => x.startsWith(f.name + " (not") || x.startsWith(f.name + " (Upload") || x.startsWith(f.name + " (Bad"))).map((f) => f.name);
+      if (toSend.length && state.data && state.data.console.ip_valid && state.data.tools.upload && state.data.tools.upload.available) {
+        try {
+          const r = await api("/api/upload_some", { names: toSend });
+          beginJob(r.job);
+          toast("Sending " + toSend.length + " game" + (toSend.length === 1 ? "" : "s") + " to the console…");
+        } catch (e) { if (isBlocked(e)) openBlocked(e); else toast(e.message, true); }
+      }
     });
     $("btn-rom-open").addEventListener("click", async () => {
       try { await api("/api/open", { path: $("rom-dir").value }); } catch (e) { toast(e.message, true); }
