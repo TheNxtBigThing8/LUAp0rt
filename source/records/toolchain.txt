@@ -1,0 +1,10 @@
+$ gcc --version
+gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+$ ld --version
+GNU ld (GNU Binutils for Ubuntu) 2.46
+$ make --version
+GNU Make 4.4.1
+$ python3 --version
+Python 3.14.4
+$ objcopy --version
+GNU objcopy (GNU Binutils for Ubuntu) 2.46

@@ -1,0 +1,2 @@
+FBNeo https://github.com/finalburnneo/FBNeo commit 4c48c7eb314281990c417ec990fa022e1ecf004d, src/burn/drv/snes/ (MIT, elzo_d, dink; GSU derived from ares ISC)
+ares https://github.com/ares-emulator/ares commit 1875ec6ec4942e162b1ac84ed482dc8d960ed69f, LICENSE (ISC section first)

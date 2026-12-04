@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 840" width="1280" height="840" role="img" aria-labelledby="t d">
+  <title id="t">LUAp0rt runtime architecture</title>
+  <desc id="d">On the PC, LUAp0rt Setup prepares a USB drive and Start_LUAp0rt sends LUAp0rt to the console over the home network. On the PlayStation 5, Luac0re by Gezine, the Lua loader in its host game, runs the LUAp0rt launcher. The launcher loads one program at a time: the frontend or one of the emulator programs (Game Boy Advance, Super Nintendo, PlayStation, PlayStation Enhanced 2x, Nintendo 64). Every program is an emulator core plus a LUAp0rt adapter, and all of them share one LUAp0rt runtime for video, audio, input, timing, saves, USB files, memory and threads.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#050a1f"/>
+      <stop offset="1" stop-color="#0d1848"/>
+    </linearGradient>
+    <linearGradient id="rt" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0f3a66"/>
+      <stop offset="1" stop-color="#14508a"/>
+    </linearGradient>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1 L9 5 L1 9" fill="none" stroke="#4cc9ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="840" rx="28" fill="url(#bg)"/>
+
+  <g font-family="'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif">
+
+    <!-- ============ YOUR PC ============ -->
+    <rect x="40" y="48" width="300" height="320" rx="20" fill="#0b143c" stroke="#2b3c8a"/>
+    <text x="62" y="84" font-size="15" font-weight="700" fill="#8fa6ff" letter-spacing="2">YOUR WINDOWS PC</text>
+
+    <rect x="60" y="102" width="260" height="112" rx="14" fill="#16225a" stroke="#34479c"/>
+    <text x="78" y="136" font-size="22" font-weight="700" fill="#ffffff">LUAp0rt Setup</text>
+    <text x="78" y="164" font-size="16" fill="#a9b7e6">Prepares the drive, imports</text>
+    <text x="78" y="186" font-size="16" fill="#a9b7e6">games, covers and music</text>
+
+    <rect x="60" y="232" width="260" height="112" rx="14" fill="#16225a" stroke="#34479c"/>
+    <text x="78" y="266" font-size="22" font-weight="700" fill="#ffffff">Start_LUAp0rt</text>
+    <text x="78" y="294" font-size="16" fill="#a9b7e6">Checks the files, then sends</text>
+    <text x="78" y="316" font-size="16" fill="#a9b7e6">LUAp0rt to the console once</text>
+
+    <!-- ============ USB DRIVE ============ -->
+    <rect x="40" y="452" width="300" height="340" rx="20" fill="#0b143c" stroke="#2b3c8a"/>
+    <text x="62" y="488" font-size="15" font-weight="700" fill="#8fa6ff" letter-spacing="2">USB DRIVE</text>
+    <g font-size="18" fill="#e3e9ff">
+      <circle cx="72" cy="528" r="5" fill="#4cc9ff"/><text x="90" y="534">Your games</text>
+      <circle cx="72" cy="572" r="5" fill="#4cc9ff"/><text x="90" y="578">Your BIOS files</text>
+      <circle cx="72" cy="616" r="5" fill="#4cc9ff"/><text x="90" y="622">Cover artwork</text>
+      <circle cx="72" cy="660" r="5" fill="#4cc9ff"/><text x="90" y="666">Menu art, sounds, music</text>
+      <circle cx="72" cy="704" r="5" fill="#4cc9ff"/><text x="90" y="710">Favourites and settings</text>
+      <circle cx="72" cy="748" r="5" fill="#3ddc97"/><text x="90" y="754">Save backups</text>
+    </g>
+
+    <!-- Setup writes the drive -->
+    <line x1="190" y1="372" x2="190" y2="446" stroke="#4cc9ff" stroke-width="2.5" marker-end="url(#ah)"/>
+    <text x="204" y="416" font-size="15" fill="#a9b7e6">prepares</text>
+
+    <!-- ============ PLAYSTATION 5 ============ -->
+    <rect x="420" y="48" width="820" height="744" rx="20" fill="#0b143c" stroke="#2b3c8a"/>
+    <text x="444" y="84" font-size="15" font-weight="700" fill="#8fa6ff" letter-spacing="2">PLAYSTATION 5</text>
+
+    <!-- host + loader -->
+    <rect x="444" y="102" width="772" height="54" rx="12" fill="none" stroke="#6b7bb8" stroke-dasharray="6 6"/>
+    <text x="464" y="136" font-size="18" font-weight="600" fill="#c3cdf2">Luac0re by Gezine, the Lua loader, in its host game</text>
+    <text x="1196" y="136" font-size="15" fill="#8d9acb" text-anchor="end">not part of LUAp0rt</text>
+
+    <!-- launcher -->
+    <rect x="444" y="172" width="772" height="88" rx="14" fill="#16225a" stroke="#34479c"/>
+    <text x="464" y="207" font-size="22" font-weight="700" fill="#ffffff">LUAp0rt launcher</text>
+    <text x="464" y="238" font-size="16" fill="#a9b7e6">Checks every program byte for byte  ·  loads one at a time  ·  takes its memory back on return</text>
+
+    <text x="444" y="296" font-size="15" font-weight="700" fill="#8fa6ff" letter-spacing="2">ONE PROGRAM RUNS AT A TIME</text>
+
+    <!-- frontend -->
+    <rect x="444" y="310" width="196" height="232" rx="14" fill="#1a2a6e" stroke="#4cc9ff" stroke-width="2"/>
+    <text x="542" y="350" font-size="22" font-weight="700" fill="#ffffff" text-anchor="middle">Frontend</text>
+    <text x="542" y="376" font-size="15" fill="#4cc9ff" text-anchor="middle">the unified menu</text>
+    <g font-size="16" fill="#c9d3f7" text-anchor="middle">
+      <text x="542" y="420">Game libraries</text>
+      <text x="542" y="446">Covers and artwork</text>
+      <text x="542" y="472">Favourites, settings</text>
+      <text x="542" y="498">Music and sounds</text>
+    </g>
+
+    <!-- launch / return -->
+    <line x1="646" y1="398" x2="692" y2="398" stroke="#4cc9ff" stroke-width="2.5" marker-end="url(#ah)"/>
+    <text x="669" y="386" font-size="13" fill="#a9b7e6" text-anchor="middle">launch</text>
+    <line x1="692" y1="456" x2="646" y2="456" stroke="#4cc9ff" stroke-width="2.5" marker-end="url(#ah)"/>
+    <text x="669" y="478" font-size="13" fill="#a9b7e6" text-anchor="middle">return</text>
+
+    <!-- emulator programs -->
+    <g text-anchor="middle">
+      <g transform="translate(700 310)">
+        <rect width="164" height="110" rx="12" fill="#16225a" stroke="#34479c"/>
+        <text x="82" y="34" font-size="16" font-weight="700" fill="#ffffff">Game Boy Advance</text>
+        <text x="82" y="60" font-size="14" fill="#a9b7e6">gpSP</text>
+        <rect x="14" y="76" width="136" height="22" rx="11" fill="#4cc9ff" fill-opacity="0.14"/>
+        <text x="82" y="92" font-size="13" font-weight="600" fill="#4cc9ff">LUAp0rt adapter</text>
+      </g>
+      <g transform="translate(876 310)">
+        <rect width="164" height="110" rx="12" fill="#16225a" stroke="#34479c"/>
+        <text x="82" y="34" font-size="16" font-weight="700" fill="#ffffff">Super Nintendo</text>
+        <text x="82" y="60" font-size="14" fill="#a9b7e6">LakeSnes + chips</text>
+        <rect x="14" y="76" width="136" height="22" rx="11" fill="#4cc9ff" fill-opacity="0.14"/>
+        <text x="82" y="92" font-size="13" font-weight="600" fill="#4cc9ff">LUAp0rt adapter</text>
+      </g>
+      <g transform="translate(1052 310)">
+        <rect width="164" height="110" rx="12" fill="#16225a" stroke="#34479c"/>
+        <text x="82" y="34" font-size="16" font-weight="700" fill="#ffffff">PlayStation</text>
+        <text x="82" y="60" font-size="14" fill="#a9b7e6">PCSX-ReARMed</text>
+        <rect x="14" y="76" width="136" height="22" rx="11" fill="#4cc9ff" fill-opacity="0.14"/>
+        <text x="82" y="92" font-size="13" font-weight="600" fill="#4cc9ff">LUAp0rt adapter</text>
+      </g>
+      <g transform="translate(700 432)">
+        <rect width="164" height="110" rx="12" fill="#16225a" stroke="#34479c"/>
+        <text x="82" y="34" font-size="16" font-weight="700" fill="#ffffff">PlayStation 2×</text>
+        <text x="82" y="60" font-size="14" fill="#a9b7e6">psx_gpu renderer</text>
+        <rect x="14" y="76" width="136" height="22" rx="11" fill="#4cc9ff" fill-opacity="0.14"/>
+        <text x="82" y="92" font-size="13" font-weight="600" fill="#4cc9ff">LUAp0rt adapter</text>
+      </g>
+      <g transform="translate(876 432)">
+        <rect width="164" height="110" rx="12" fill="#16225a" stroke="#34479c"/>
+        <text x="82" y="34" font-size="16" font-weight="700" fill="#ffffff">Nintendo 64</text>
+        <text x="82" y="60" font-size="14" fill="#a9b7e6">parallel-n64 · SoftRDP</text>
+        <rect x="14" y="76" width="136" height="22" rx="11" fill="#4cc9ff" fill-opacity="0.14"/>
+        <text x="82" y="92" font-size="13" font-weight="600" fill="#4cc9ff">LUAp0rt adapter</text>
+      </g>
+      <g transform="translate(1052 432)">
+        <rect width="164" height="110" rx="12" fill="none" stroke="#8fa6ff" stroke-opacity="0.8" stroke-dasharray="6 6"/>
+        <text x="82" y="46" font-size="26" font-weight="600" fill="#8fa6ff">+</text>
+        <text x="82" y="74" font-size="15" font-weight="600" fill="#8fa6ff">the next adapter</text>
+        <text x="82" y="94" font-size="13" fill="#8d9acb">same contract</text>
+      </g>
+    </g>
+
+    <!-- programs sit on the runtime -->
+    <g stroke="#4cc9ff" stroke-width="2.5" stroke-opacity="0.8">
+      <line x1="542" y1="544" x2="542" y2="566"/>
+      <line x1="782" y1="544" x2="782" y2="566"/>
+      <line x1="958" y1="544" x2="958" y2="566"/>
+      <line x1="1134" y1="544" x2="1134" y2="566" stroke="#8fa6ff" stroke-dasharray="4 5"/>
+    </g>
+
+    <!-- runtime -->
+    <rect x="444" y="568" width="772" height="132" rx="14" fill="url(#rt)" stroke="#4cc9ff" stroke-width="2"/>
+    <text x="464" y="604" font-size="22" font-weight="800" fill="#ffffff" letter-spacing="1">LUAp0rt RUNTIME</text>
+    <text x="1196" y="604" font-size="16" fill="#bfe9ff" text-anchor="end">one platform layer, shared by every program</text>
+    <g font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">
+      <g transform="translate(464 628)"><rect width="82" height="46" rx="10" fill="#06102e" fill-opacity="0.55"/><text x="41" y="29">Video</text></g>
+      <g transform="translate(556 628)"><rect width="82" height="46" rx="10" fill="#06102e" fill-opacity="0.55"/><text x="41" y="29">Audio</text></g>
+      <g transform="translate(648 628)"><rect width="82" height="46" rx="10" fill="#06102e" fill-opacity="0.55"/><text x="41" y="29">Input</text></g>
+      <g transform="translate(740 628)"><rect width="82" height="46" rx="10" fill="#06102e" fill-opacity="0.55"/><text x="41" y="29">Timing</text></g>
+      <g transform="translate(832 628)"><rect width="82" height="46" rx="10" fill="#06102e" fill-opacity="0.55"/><text x="41" y="29">Saves</text></g>
+      <g transform="translate(924 628)"><rect width="92" height="46" rx="10" fill="#06102e" fill-opacity="0.55"/><text x="46" y="29">USB files</text></g>
+      <g transform="translate(1026 628)"><rect width="86" height="46" rx="10" fill="#06102e" fill-opacity="0.55"/><text x="43" y="29">Memory</text></g>
+      <g transform="translate(1122 628)"><rect width="74" height="46" rx="10" fill="#06102e" fill-opacity="0.55"/><text x="37" y="29">Threads</text></g>
+    </g>
+
+    <!-- system -->
+    <rect x="444" y="716" width="772" height="52" rx="12" fill="none" stroke="#6b7bb8" stroke-dasharray="6 6"/>
+    <text x="830" y="749" font-size="17" font-weight="600" fill="#c3cdf2" text-anchor="middle">PS5 system software</text>
+
+    <!-- PC to console: home network -->
+    <path d="M324 288 H380 V216 H438" fill="none" stroke="#4cc9ff" stroke-width="2.5" marker-end="url(#ah)"/>
+    <text x="372" y="312" font-size="14" fill="#a9b7e6" text-anchor="middle">home</text>
+    <text x="372" y="330" font-size="14" fill="#a9b7e6" text-anchor="middle">network</text>
+
+    <!-- drive to console -->
+    <path d="M346 634 H438" fill="none" stroke="#4cc9ff" stroke-width="2.5" marker-start="url(#ah)" marker-end="url(#ah)"/>
+    <text x="380" y="660" font-size="14" fill="#a9b7e6" text-anchor="middle">plugged</text>
+    <text x="380" y="678" font-size="14" fill="#a9b7e6" text-anchor="middle">in</text>
+  </g>
+</svg>

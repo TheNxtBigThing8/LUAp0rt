@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 88" width="520" height="88" role="img" aria-labelledby="t">
+  <title id="t">Download LUAp0rt 1.0</title>
+  <defs>
+    <linearGradient id="b" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4cc9ff"/>
+      <stop offset="1" stop-color="#7fd9ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="520" height="88" rx="44" fill="url(#b)"/>
+  <g fill="none" stroke="#06102e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M76 26 V54 M64 43 L76 55 L88 43"/>
+    <path d="M58 64 H94"/>
+  </g>
+  <text x="118" y="56" font-family="'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="32" font-weight="800" fill="#06102e">Download LUAp0rt 1.0</text>
+</svg>

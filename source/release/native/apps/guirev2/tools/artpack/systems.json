@@ -1,0 +1,86 @@
+{
+  "_comment": "LUAp0rt artwork-pack systems. One entry per system; the generator, the menu and the Libretro downloader read only this file. 'libretro' = folder on the Libretro thumbnail server; 'github' = repository under github.com/libretro-thumbnails used automatically when the server's list is unavailable; 'index' = the frontend's system slot (main.c g_consumers order) and catalog system id; 'box' = the frontend's case front size; 'status': supported = the frontend has a library page for the system and the generator treats it as a main system; 'playable': true = the current LUAp0rt build can START these games (false = they are listed with covers but cannot be started yet; no system is in that state now: GBA and SNES both start, SNES since SAVE_SNES_V1); artwork_only = the frontend has a page for the system but no emulator yet (packs are accepted and shown, games cannot be launched); disabled = no frontend slot yet (cannot be built until LUAp0rt has one). Add a system by adding an entry -- no code change.",
+  "device": {
+    "_comment": "LUAp0rt frontend artwork memory (art_cache.c): one 1 MiB table shared by every pack. C6 packs carry a game index (gameidx1): the console keeps only 8 bytes per block of 16-64 games and looks up just the games in your libraries, pinning them in a resident table (16 B slot + 304 B record each) carved from the same table. Older packs (no game index) load their whole index into it (20 B per image + 256 B per game). A pack that does not fit is refused whole. Packs are LPAK v1: 32-bit offsets, so 4 GiB - 1 bytes at most.",
+    "index_budget_bytes": 1048576,
+    "catalog_record_bytes": 256,
+    "image_entry_bytes": 20,
+    "pack_align": 64,
+    "max_pack_bytes": 4294967295,
+    "max_pack_entries": 1048576,
+    "index_record_bytes": 320,
+    "index_block_buffer_bytes": 20480,
+    "resident_slot_bytes": 16,
+    "resident_record_bytes": 304,
+    "usb": {
+      "_comment": "One drive layout: everything of LUAp0rt is inside ONE folder at the top of the drive, 'parent' (the console: rom_storage.h LUAPORT_USB_PARENT_DIR; it maps exactly that folder). The other names are folders inside it: <drive>/LUAp0rt/roms/<system>, bios/<system>, assets, artwork, saves. saves/ is created by LUAp0rt Setup; what goes in it is the console's (favorites, save side files, save backups) and no PC tool reads, changes or moves that. The ONE exception is the backup policy (backup_policy below): two small files Setup may put in, or remove from, saves/_mpolicy/0000000000000000. A drive that has LUAp0rt's files directly in its root (an older installation) is reported by the tools and never changed (rom_scan.root_install).",
+      "roms": "roms", "artwork": "artwork", "bios": "bios", "assets": "assets", "saves": "saves",
+      "parent": "LUAp0rt" },
+    "ui_assets": {
+      "_comment": "The frontend's own interface pack (assets.c / main.c): read from <USB>/LUAp0rt/assets/. 'source' is where LUAp0rt Setup finds it, relative to the LUAp0rt program folder; 'entries' are the names main.c asks the pack for; max_bytes is the loader's plausibility cap.",
+      "file": "luaport_assets.pak", "source": "assets/luaport_assets.pak", "notice": "assets/LUAPORT_ASSETS_NOTICE.txt", "max_bytes": 67108864,
+      "upgrade_from_rest": ["8a09a33ce2fc8071616950a597bd7da6c7eeb86877663a266a6d397914e09838", "f1fc62588f7335d2e2a3d9f2bb0b0c0274b9d98b2999c3edbeb4473e56475050"],
+      "upgrade_note": "adds the new menu sounds",
+      "entries": ["font_title", "font_tile", "font_ui", "font_small", "art_gba", "art_snes", "art_ps1", "art_ps2", "art_dc", "art_gc", "art_sys",
+                  "backdrop", "sfx_tick", "sfx_confirm", "sfx_back", "sfx_whoosh", "music_ambient"],
+      "music": {
+        "_comment": "Background music is ONE entry of the interface pack (audio_mix.c plays it from the pack in memory: PCM S16 stereo 48 kHz, looped). There is no music folder on the drive: custom music is built into the pack on the PC (tools/music/music_pack.py). max_pack_bytes = the pack size proven on hardware (C6R1: the frontend's direct-memory block has 1,477 KB left with a pack of this size), so a custom-music pack never uses more memory than the proven one; it caps a track at about 1 min 55 s. default_sha256 = the synthesized track of the default pack (mkassets.py music_ambient); 'earlier' = recordings that older default packs carried; reference_rms = the level custom tracks are matched to (the level the frontend's volume default was tuned with).",
+        "entry": "music_ambient",
+        "max_pack_bytes": 25969152,
+        "default_sha256": "fb502074429091afe4ad022793f053ec439e4f193d62346f024780341292b516",
+        "previous_defaults": [ { "sha256": "c97e2a81be76df44707206836a312acc8540a350b11741aea350a6722a03b8e8", "label": "LUAp0rt's earlier music (without the piano)" } ],
+        "new_default_note": "LUAp0rt's music now has a soft piano",
+        "earlier": [ { "sha256": "471a60d507995f30a92406d0c719a7722b13c1e8aa49f6273bb967f3ec7cc39d", "label": "'Retro Arcade Game Music' by Monume (Pixabay)" } ],
+        "reference_rms": 2805,
+        "level_match": true,
+        "min_seconds": 1.0,
+        "trim_fade_seconds": 3.0,
+        "silence_seconds": 1.0
+      }
+    },
+    "backup_policy": {
+      "_comment": "Automatic save backups (the console's save-mirror engine, save_mirror_policy.h): the console copies a changed game save to the drive after a game ONLY while saves/_mpolicy/0000000000000000/policy.bin is on the drive; absent or invalid = off. The two files below are the v0.1 Beta policy (LPMP v1: every Game Boy Advance and Super Nintendo game, first backups and updates, epoch 3), prepared and verified on the backend side (LUAPORT_USB_BACKUP_ACTIVATION.md) and shipped in the LUAp0rt program folder under 'source'. Setup only ever COPIES these exact bytes (sha256 checked) or removes them; it never makes a policy. 'files' is the install order (the sentinel first, policy.bin last: policy.bin is what the console reads); removal is the reverse (policy.bin first).",
+      "folder": "_mpolicy/0000000000000000",
+      "source": "backup",
+      "notice": "backup/LUAPORT_BACKUP_NOTICE.txt",
+      "files": [
+        { "name": "policy.bin.ok", "bytes": 16,  "sha256": "d06a385bb06786aaa3bcee6770c1718835f72345e3d7d36bf1e4944dd4d95c2b" },
+        { "name": "policy.bin",    "bytes": 128, "sha256": "00c2761db442a78580c8ae78801171780fa93686b07b2f91e8e01265805eb176" }
+      ],
+      "system_bits": { "gba": 0, "snes": 1, "ps1": 2, "n64": 3 },
+      "_comment_rc1": "RC1 policy: every game of GBA, SNES, PS1 and N64 (systems 0xF), first backups and updates, epoch 5. The earlier LUAp0rt policies below are updated without asking (they were LUAp0rt's own); any other policy is kept unless the user chooses LUAp0rt's.",
+      "earlier": [ { "sha256": "13e812c09701d2860dd69f25451316cd0385d56be5cdc0b49cad5e357dbc38a6", "label": "LUAp0rt v0.1 (Game Boy Advance and Super Nintendo)" },
+                   { "sha256": "1230d479465862fb0da95238aa9a4e35279780ee5a0cdf0aa105c5caa79bbef2", "label": "LUAp0rt USB1 test (Game Boy Advance, Super Nintendo, PlayStation)" } ]
+    },
+    "load_order": ["gba", "snes", "ps1", "n64", "ps2", "dc", "gc"]
+  },
+  "systems": [
+    { "id": "gba",  "name": "Game Boy Advance",                  "status": "supported",    "playable": true,  "index": 0,    "box": [330, 330], "rom_exts": [".gba"],                          "libretro": "Nintendo - Game Boy Advance", "github": "Nintendo_-_Game_Boy_Advance",
+      "bios": [ { "file": "gba_bios.bin", "size": 16384, "first_byte": 24, "required": true, "label": "Game Boy Advance BIOS" } ] },
+    { "id": "snes", "name": "Super Nintendo (SNES)",             "status": "supported",    "playable": true,  "index": 1,    "box": [380, 270], "rom_exts": [".sfc", ".smc"],                  "libretro": "Nintendo - Super Nintendo Entertainment System", "github": "Nintendo_-_Super_Nintendo_Entertainment_System" },
+    { "id": "ps1",  "name": "PlayStation",                       "status": "supported",    "playable": true, "index": 2,    "box": [300, 300], "rom_exts": [".cue", ".chd", ".pbp", ".m3u"],   "libretro": "Sony - PlayStation", "github": "Sony_-_PlayStation",
+      "_comment": "EXPERIMENTAL (PS1 + N64 artwork, 2026-11-26). rom_dirs: the folders inside roms/ the experimental PS1 frontend reads, first = preferred (roms/psx, then roms/ps1; default for every system: [id]). rom_exts is unchanged (artwork is matched for every disc format; the experimental frontend itself lists .cue and .pbp). setup_artwork: LUAp0rt Setup offers artwork for this system although its games are not started by the adopted build (default: only 'supported' systems).",
+      "rom_dirs": ["psx", "ps1"], "setup_artwork": true,
+      "_comment_rc1": "RC1 (2026-11-28): playable in the four-system frontend. Setup makes roms/ps1 (the frontend also reads roms/psx) and bios/ps1. play_exts = the files the console lists and Setup copies as games; a .cue brings its track files. The BIOS is optional: without it the PS1 consumer uses its built-in HLE BIOS (lower compatibility).",
+      "play_exts": [".cue", ".pbp"],
+      "bios": [ { "file": "ps1_bios.bin", "size": 524288, "required": false, "label": "PlayStation BIOS" } ] },
+    { "id": "ps2",  "name": "PlayStation 2",                     "status": "artwork_only", "index": 4,    "box": [280, 400], "rom_exts": [".iso", ".chd", ".cso"],          "libretro": "Sony - PlayStation 2", "github": "Sony_-_PlayStation_2" },
+    { "id": "dc",   "name": "Sega Dreamcast",                    "status": "artwork_only", "index": 5,    "box": [300, 300], "rom_exts": [".gdi", ".cdi", ".chd"],          "libretro": "Sega - Dreamcast", "github": "Sega_-_Dreamcast" },
+    { "id": "gc",   "name": "Nintendo GameCube",                 "status": "artwork_only", "index": 6,    "box": [280, 400], "rom_exts": [".gcm", ".rvz", ".iso"],          "libretro": "Nintendo - GameCube", "github": "Nintendo_-_GameCube" },
+    { "id": "n64",  "name": "Nintendo 64",                       "status": "supported",    "playable": true, "index": 3, "box": [380, 270], "rom_exts": [".z64", ".n64", ".v64"],          "libretro": "Nintendo - Nintendo 64", "github": "Nintendo_-_Nintendo_64",
+      "_comment": "EXPERIMENTAL. status 'prepare' = LUAp0rt has NO library page and no emulator for this system yet: artwork is matched, downloaded to the cache and built into a pack on the PC only -- never copied to the drive, never shown as playable. prep_index is a placeholder system number in that pack (the frontend has no slot to give it); when the system gets a slot, the pack is rebuilt from the cache with the real index, no new download.",
+      "_comment_n64_active": "N64 FRONTEND (Fable 2026-11-28): Nintendo 64 has consumer index 3 in the N64 frontend (GBA SNES PS1 N64 PS2 DC GC). Its pack carries system number 3 and is copied to the drive like every other pack. PlayStation 2, Dreamcast and GameCube moved to 4, 5, 6. The 'prepare' text above describes the earlier experimental stage.",
+      "setup_artwork": true },
+    { "id": "nes",  "name": "Nintendo Entertainment System",     "status": "disabled",     "index": null, "box": [300, 300], "rom_exts": [".nes"],                          "libretro": "Nintendo - Nintendo Entertainment System", "github": "Nintendo_-_Nintendo_Entertainment_System" }
+  ],
+  "kinds": [
+    { "id": "bx", "libretro": "Named_Boxarts", "local": ["boxart", "boxarts", "covers", "Named_Boxarts"], "fit": "box" },
+    { "id": "sn", "libretro": "Named_Snaps",   "local": ["snaps", "screenshots", "Named_Snaps"],         "fit": [400, 300] },
+    { "id": "tt", "libretro": "Named_Titles",  "local": ["titles", "Named_Titles"],                       "fit": [400, 300] }
+  ],
+  "selections": [
+    { "id": "usa-world",    "label": "USA + World, retail releases only (recommended: the smallest download)", "regions": ["usa", "world"],                   "exclude_prerelease": true,  "exclude_hacks": true },
+    { "id": "usa-eu-world", "label": "USA + Europe + World, retail releases only",                                     "regions": ["usa", "europe", "world"],         "exclude_prerelease": true,  "exclude_hacks": true },
+    { "id": "all",          "label": "Everything available (all regions, betas, prototypes, hacks)",                   "regions": [],                                 "exclude_prerelease": false, "exclude_hacks": false }
+  ]
+}

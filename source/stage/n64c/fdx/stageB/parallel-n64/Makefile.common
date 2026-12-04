@@ -1,0 +1,742 @@
+RSPDIR             = $(ROOT_DIR)/mupen64plus-rsp-hle
+CXD4DIR            = $(ROOT_DIR)/mupen64plus-rsp-cxd4
+CORE_DIR           = $(ROOT_DIR)/mupen64plus-core
+LIBRETRO_COMM_DIR  = $(ROOT_DIR)/libretro-common
+LIBRETRO_DIR       = $(ROOT_DIR)/libretro
+AUDIO_LIBRETRO_DIR = $(CORE_DIR)/src/plugin/audio_libretro
+VIDEODIR_RICE      = $(ROOT_DIR)/mupen64plus-video-rice/src
+VIDEODIR_GLN64     = $(ROOT_DIR)/mupen64plus-video-gln64/src
+VIDEODIR_ANGRYLION = $(ROOT_DIR)/mupen64plus-video-angrylion
+VIDEODIR_PARALLEL  = $(ROOT_DIR)/mupen64plus-video-paraLLEl
+RSPDIR_PARALLEL    = $(ROOT_DIR)/mupen64plus-rsp-paraLLEl
+VIDEODIR_GLIDE     = $(ROOT_DIR)/mupen64plus-video-glide64/src
+VIDEODIR_GLIDEN64  = $(ROOT_DIR)/mupen64plus-video-gliden64
+
+
+ifeq ($(HAVE_OPENGL),0)
+	HAVE_GLN64    =0
+	HAVE_GLIDE64  =0
+	HAVE_GLIDEN64 =0
+	HAVE_RICE     =0
+else
+ifneq ($(platform), vita)
+	HAVE_GLIDE64  = 1
+	HAVE_GLIDEN64 = 1
+	HAVE_GLN64    = 1
+	HAVE_RICE     = 1
+else
+	HAVE_GLIDE64 = 0
+	HAVE_GLN64    = 0
+	HAVE_GLIDEN64 = 0
+	HAVE_RICE     = 0
+endif
+
+# GLideN64 needs OpenGL 3.3 Core or OpenGL ES 3.x (UBOs, integer textures,
+# glcorearb.h, etc.) and does not work on GLES2-only targets. GLES=1 maps to
+# -DHAVE_OPENGLES2, so force it off there. GLES3=1 selects the GLES 3.x path
+# below and does satisfy GLideN64, so it is left enabled in that case.
+ifeq ($(GLES),1)
+ifneq ($(GLES3),1)
+	HAVE_GLIDEN64 = 0
+endif
+endif
+
+INCFLAGS += -I$(VIDEODIR_GLIDE)/Glitch64/inc
+endif
+
+INCFLAGS += \
+	-I$(CORE_DIR)/src \
+	-I$(CORE_DIR)/src/api \
+	-I$(CORE_DIR)/custom \
+	-I$(CORE_DIR)/subprojects/md5 \
+	-I$(ROOT_DIR)/include \
+	-I$(AUDIO_LIBRETRO_DIR) \
+	-I$(LIBRETRO_COMM_DIR)/include \
+	-I$(LIBRETRO_DIR) \
+	-I$(LIBRETRO_DIR)/glsym
+
+
+SOURCES_C += $(RSPDIR)/src/alist.c \
+    $(RSPDIR)/src/alist_audio.c \
+    $(RSPDIR)/src/alist_naudio.c \
+    $(RSPDIR)/src/alist_nead.c \
+    $(RSPDIR)/src/audio.c \
+    $(RSPDIR)/src/cicx105.c \
+    $(RSPDIR)/src/hle.c \
+    $(RSPDIR)/src/jpeg.c \
+    $(RSPDIR)/src/hle_memory.c \
+    $(RSPDIR)/src/mp3.c \
+    $(RSPDIR)/src/musyx.c \
+    $(RSPDIR)/src/re2.c \
+    $(RSPDIR)/src/resample_hq.c \
+	$(RSPDIR)/src/hvqm.c \
+    $(RSPDIR)/src/hle_plugin.c
+
+# DMA trace for the HLE replay oracle (mupen64plus-rsp-cxd4/su.c).  Off by
+# default; the trace compiles out entirely.
+ifeq ($(HAVE_RSP_DMA_TRACE), 1)
+	CFLAGS   += -DRSP_DMA_TRACE_ENABLE
+	CXXFLAGS += -DRSP_DMA_TRACE_ENABLE
+endif
+
+SOURCES_C += $(CXD4DIR)/rsp.c
+CFLAGS   += -DHAVE_LLE
+CXXFLAGS += -DHAVE_LLE
+
+ifeq ($(HAVE_RSP_DUMP), 1)
+SOURCES_CXX += $(CXD4DIR)/rsp_dump.cpp
+CFLAGS   += -DHAVE_RSP_DUMP
+CXXFLAGS += -DHAVE_RSP_DUMP
+endif
+
+# Core
+SOURCES_C += \
+	$(CORE_DIR)/src/api/callbacks.c \
+	$(CORE_DIR)/src/api/config.c \
+	$(CORE_DIR)/src/api/frontend.c \
+	$(CORE_DIR)/src/main/cheat.c \
+	$(CORE_DIR)/src/main/eventloop.c \
+	$(CORE_DIR)/src/main/main.c \
+	$(CORE_DIR)/src/device/device.c \
+	$(CORE_DIR)/src/device/device_memory_map.c \
+	$(CORE_DIR)/src/device/aleck64/aleck64.c \
+	$(CORE_DIR)/src/main/rom.c \
+	$(CORE_DIR)/subprojects/md5/md5.c \
+	$(CORE_DIR)/src/main/savestates.c \
+	$(CORE_DIR)/src/main/util.c \
+	$(CORE_DIR)/src/device/memory/m64p_memory.c \
+	$(CORE_DIR)/src/device/gb/gb_cart.c \
+	$(CORE_DIR)/src/device/gb/mbc3_rtc.c \
+	$(CORE_DIR)/src/device/gb/m64282fp.c \
+	$(CORE_DIR)/src/device/pif/n64_cic_nus_6105.c \
+	$(CORE_DIR)/src/device/pif/pif.c \
+	$(CORE_DIR)/src/device/cart/af_rtc.c \
+	$(CORE_DIR)/src/device/controllers/paks/biopak.c \
+	$(CORE_DIR)/src/device/pif/cic.c \
+	$(CORE_DIR)/src/device/cart/eeprom.c \
+	$(CORE_DIR)/src/device/controllers/game_controller.c \
+	$(CORE_DIR)/src/device/controllers/vru_controller.c \
+	$(CORE_DIR)/src/device/controllers/paks/mempak.c \
+	$(CORE_DIR)/src/device/controllers/paks/rumblepak.c \
+	$(CORE_DIR)/src/device/controllers/paks/transferpak.c \
+	$(CORE_DIR)/src/plugin/plugin.c \
+	$(CORE_DIR)/src/plugin/dummy_rsp.c \
+	$(CORE_DIR)/src/plugin/dummy_video.c \
+	$(CORE_DIR)/src/plugin/get_time_using_C_localtime.c \
+	$(CORE_DIR)/src/plugin/rumble_via_input_plugin.c \
+	$(CORE_DIR)/src/device/pif/bootrom_hle.c \
+	$(CORE_DIR)/src/device/r4300/cached_interp.c \
+	$(CORE_DIR)/src/device/r4300/cp0.c \
+	$(CORE_DIR)/src/device/r4300/cp1.c \
+	$(CORE_DIR)/src/device/r4300/cp2.c \
+	$(CORE_DIR)/src/device/r4300/idec.c \
+	$(CORE_DIR)/src/device/r4300/instr_counters.c \
+	$(CORE_DIR)/src/device/r4300/interrupt.c \
+	$(CORE_DIR)/src/device/rcp/mi/mi_controller.c \
+	$(CORE_DIR)/src/device/r4300/pure_interp.c \
+	$(CORE_DIR)/src/device/r4300/r4300_core.c \
+	$(CORE_DIR)/src/device/r4300/tlb.c \
+	$(CORE_DIR)/src/device/dd/dd_controller.c \
+	$(CORE_DIR)/src/device/dd/disk.c \
+	$(CORE_DIR)/src/device/dd/dd_ipl_hle.c \
+	$(CORE_DIR)/src/device/dd/dd_ipl_hle_font.c \
+	$(CORE_DIR)/src/device/dd/dd_ipl_hle_font_data.c \
+	$(CORE_DIR)/src/device/rcp/ri/ri_controller.c \
+	$(CORE_DIR)/src/device/rdram/rdram.c \
+	$(CORE_DIR)/src/device/rcp/si/si_controller.c \
+	$(CORE_DIR)/src/device/rcp/vi/vi_controller.c \
+	$(CORE_DIR)/src/device/rcp/rdp/rdp_core.c \
+	$(CORE_DIR)/src/device/rcp/rdp/fb.c \
+	$(CORE_DIR)/src/device/rcp/rsp/rsp_core.c \
+	$(CORE_DIR)/src/device/rcp/ai/ai_controller.c \
+	$(CORE_DIR)/src/device/rcp/pi/pi_controller.c \
+	$(CORE_DIR)/src/device/cart/sram.c \
+	$(CORE_DIR)/src/backends/libretro_storage.c \
+	$(CORE_DIR)/src/backends/file_storage.c \
+	$(CORE_DIR)/src/backends/clock_ctime_plus_delta.c \
+	$(CORE_DIR)/src/backends/dummy_video_capture.c \
+	$(CORE_DIR)/src/backends/api/video_capture_backend.c \
+	$(CORE_DIR)/src/backends/plugins_compat/input_plugin_compat.c \
+	$(CORE_DIR)/src/backends/libretro_clock.c \
+	$(CORE_DIR)/src/device/cart/flashram.c \
+	$(CORE_DIR)/src/device/cart/cart_rom.c \
+	$(CORE_DIR)/src/device/cart/cart.c \
+	$(CORE_DIR)/src/device/cart/is_viewer.c \
+
+ifeq ($(PLATFORM_EXT), win32)
+DYNAFLAGS += -DWIN32
+endif
+
+ifeq ($(PLATFORM_EXT), win64)
+DYNAFLAGS += -DWIN64
+endif
+
+### DYNAREC ###
+ifdef WITH_DYNAREC
+	ifeq ($(WITH_DYNAREC), arm)
+		DYNAFLAGS += -DDYNAREC
+		DYNAFLAGS += -DNEW_DYNAREC=3
+	endif
+
+	ifeq ($(WITH_DYNAREC), aarch64)
+		DYNAFLAGS += -DDYNAREC
+		DYNAFLAGS += -DNEW_DYNAREC=4
+	endif
+
+	ifeq ($(WITH_DYNAREC), x86)
+		DYNAFLAGS += -D_M_IX86
+		CFLAGS += -DARCH_MIN_SSE2 
+		CXXFLAGS += -DARCH_MIN_SSE2
+		# -DDYNAREC only with a backend compiled in: the Makefile turns
+		# HAVE_ARI64_X86 on where it sets up nasm for the linkage.
+		ifeq ($(HAVE_ARI64_X86), 1)
+			DYNAFLAGS += -DDYNAREC
+			DYNAFLAGS += -DNEW_DYNAREC=1
+			SOURCES_C += $(CORE_DIR)/src/device/r4300/new_dynarec/new_dynarec.c
+			SOURCES_NASM += $(CORE_DIR)/src/device/r4300/new_dynarec/x86/linkage_x86.asm
+		endif
+	endif
+
+	ifeq ($(WITH_DYNAREC), x86_64)
+		DYNAFLAGS += -DDYNAREC
+		DYNAFLAGS += -D_M_X64
+		CFLAGS += -DARCH_MIN_SSE2
+		CXXFLAGS += -DARCH_MIN_SSE2
+		# Default both x86_64 dynarecs on for a bare build: the ari64 new dynarec
+		# (default backend) and the classic Hacktarux dynarec (runtime-selectable
+		# alongside it). Pass HAVE_ARI64_X64=0 / WANT_HACKTARUX=0 to opt out.
+		HAVE_ARI64_X64 ?= 1
+		WANT_HACKTARUX ?= 1
+		ifeq ($(HAVE_ARI64_X64), 1)
+			DYNAFLAGS += -DNEW_DYNAREC=2
+			SOURCES_C += $(CORE_DIR)/src/device/r4300/new_dynarec/new_dynarec.c
+			SOURCES_NASM += $(CORE_DIR)/src/device/r4300/new_dynarec/x64/linkage_x64.asm
+		endif
+		# Hacktarux dynarec, selectable alongside ari64 at runtime. Its nasm
+		# dyna_start uses the same asm_defines header (now carrying both offset
+		# sets) and the same %.o: %.asm rule as ari64's linkage.
+		ifeq ($(WANT_HACKTARUX), 1)
+			DYNAFLAGS += -DHAVE_DYNAREC_HACKTARUX
+			SOURCES_C += $(CORE_DIR)/src/device/r4300/hacktarux_dynarec/assemble.c \
+						 $(CORE_DIR)/src/device/r4300/hacktarux_dynarec/regcache.c \
+						 $(CORE_DIR)/src/device/r4300/hacktarux_dynarec/hacktarux_dynarec.c \
+						 $(CORE_DIR)/src/device/r4300/recomp.c
+			SOURCES_NASM += $(CORE_DIR)/src/device/r4300/hacktarux_dynarec/dyna_start.asm
+		endif
+	endif
+
+ifeq ($(WITH_DYNAREC), arm)
+		SOURCES_C += $(CORE_DIR)/src/device/r4300/new_dynarec/new_dynarec.c \
+						 $(CORE_DIR)/src/device/r4300/new_dynarec/arm/arm_cpu_features.c
+
+		SOURCES_ASM += \
+			$(CORE_DIR)/src/device/r4300/new_dynarec/arm/linkage_$(WITH_DYNAREC).S
+endif
+
+ifeq ($(WITH_DYNAREC), aarch64)
+		# Use the unified new_dynarec.c (it includes arm64/assem_arm64.c for the
+		# NEW_DYNAREC_ARM64 path and uses the migrated new_dynarec_hot_state model,
+		# same as x86_64). r4300.h's arm64 register/stop aliases are pointed at
+		# that hot state to match. The old new_dynarec_64.c is a pre-migration
+		# arm64 copy on the removed global API and is no longer built.
+		SOURCES_C += $(CORE_DIR)/src/device/r4300/new_dynarec/new_dynarec.c
+		SOURCES_C += $(CORE_DIR)/src/device/r4300/new_dynarec/arm64/apple_jit_protect.c
+		SOURCES_C += $(CORE_DIR)/src/device/r4300/new_dynarec/arm64/trampoline_arm64.c
+ifeq ($(platform),libounce)
+		SOURCES_C += $(CORE_DIR)/src/device/r4300/new_dynarec/arm64/switch2_jit.c
+endif
+
+		SOURCES_ASM += \
+			$(CORE_DIR)/src/device/r4300/new_dynarec/arm64/linkage_arm64.S
+endif
+
+ifeq ($(WITH_DYNAREC), $(filter $(WITH_DYNAREC), i386 i686 x86 x86_64 x64))
+ifneq ($(NOSSE), 1)
+ifeq (,$(findstring msvc,$(platform)))
+		CPUFLAGS += -msse -msse2
+endif
+endif
+endif
+endif
+
+
+ifeq ($(NATIVE_MARCH), 1)
+	CPUFLAGS += -march=native
+endif
+
+### VIDEO PLUGINS ###
+
+# Rice
+
+ifeq ($(HAVE_RICE),1)
+CFLAGS   += -DHAVE_RICE
+CXXFLAGS += -DHAVE_RICE
+SOURCES_CXX += $(VIDEODIR_RICE)/Combiner.cpp \
+            $(VIDEODIR_RICE)/RiceConfig.cpp \
+            $(VIDEODIR_RICE)/DeviceBuilder.cpp \
+            $(VIDEODIR_RICE)/FrameBuffer.cpp \
+            $(VIDEODIR_RICE)/OGLES2FragmentShaders.cpp \
+            $(VIDEODIR_RICE)/OGLRender.cpp \
+            $(VIDEODIR_RICE)/OGLRenderExt.cpp \
+            $(VIDEODIR_RICE)/RenderBase.cpp \
+            $(VIDEODIR_RICE)/Render.cpp \
+            $(VIDEODIR_RICE)/RenderExt.cpp \
+            $(VIDEODIR_RICE)/RSP_Parser.cpp \
+            $(VIDEODIR_RICE)/Video.cpp
+SOURCES_C += $(VIDEODIR_RICE)/Blender.c \
+            $(VIDEODIR_RICE)/ConvertImage.c \
+            $(VIDEODIR_RICE)/ConvertImage16.c \
+            $(VIDEODIR_RICE)/FrameBufferRDRAM.c \
+            $(VIDEODIR_RICE)/gDP_rice.c \
+            $(VIDEODIR_RICE)/DecodedMux.c \
+            $(VIDEODIR_RICE)/GraphicsContext.c \
+            $(VIDEODIR_RICE)/OGLBlender.c \
+            $(VIDEODIR_RICE)/gSP_rice.c \
+            $(VIDEODIR_RICE)/OGLTexture.c \
+            $(VIDEODIR_RICE)/RenderTexture.c \
+            $(VIDEODIR_RICE)/RSP_S2DEX.c \
+            $(VIDEODIR_RICE)/TextureManager.c \
+            $(VIDEODIR_RICE)/Texture.c \
+            $(VIDEODIR_RICE)/VectorMath.c
+endif
+
+# Libretro
+
+ifeq ($(HAVE_OPENGL),1)
+SOURCES_C += $(LIBRETRO_DIR)/glsm/glsm.c \
+				 $(LIBRETRO_DIR)/aleck64_e90_gl.c
+endif
+
+SOURCES_C += $(LIBRETRO_DIR)/libretro.c \
+				 $(LIBRETRO_DIR)/aleck64_mame.c \
+				 $(CORE_DIR)/src/plugin/emulate_game_controller_via_libretro.c \
+				 $(LIBRETRO_COMM_DIR)/memmap/memalign.c \
+				 $(LIBRETRO_COMM_DIR)/encodings/encoding_crc32.c \
+				 $(LIBRETRO_COMM_DIR)/encodings/encoding_xxh3.c \
+				 $(LIBRETRO_COMM_DIR)/encodings/encoding_deflate.c \
+				 $(LIBRETRO_COMM_DIR)/formats/zip/rzip_archive.c \
+				 $(LIBRETRO_COMM_DIR)/formats/7z/r7z_archive.c \
+				 $(LIBRETRO_COMM_DIR)/formats/7z/r7z_lzma.c \
+				 $(LIBRETRO_COMM_DIR)/formats/7z/r7z_lzma_stream.c \
+				 $(LIBRETRO_COMM_DIR)/formats/7z/r7z_lzma2.c \
+				 $(LIBRETRO_COMM_DIR)/formats/7z/r7z_bcj2.c \
+				 $(LIBRETRO_COMM_DIR)/formats/7z/r7z_filters.c \
+				 $(LIBRETRO_COMM_DIR)/formats/rar/rrar_ppmd7.c \
+				 $(LIBRETRO_COMM_DIR)/formats/png/rpng.c \
+				 $(LIBRETRO_COMM_DIR)/formats/png/rpng_encode.c \
+				 $(LIBRETRO_COMM_DIR)/file/rpng_file.c \
+				 $(LIBRETRO_COMM_DIR)/streams/interface_stream.c \
+				 $(LIBRETRO_COMM_DIR)/streams/memory_stream.c \
+				 $(LIBRETRO_COMM_DIR)/streams/trans_stream.c \
+				 $(LIBRETRO_COMM_DIR)/streams/trans_stream_deflate.c \
+				 $(LIBRETRO_COMM_DIR)/streams/trans_stream_pipe.c \
+				 $(AUDIO_LIBRETRO_DIR)/audio_backend_libretro.c \
+
+ifeq ($(STATIC_LINKING),1)
+else
+SOURCES_C += \
+				 $(LIBRETRO_COMM_DIR)/file/config_file.c \
+				 $(LIBRETRO_COMM_DIR)/file/config_file_userdata.c \
+				 $(LIBRETRO_COMM_DIR)/vfs/vfs_implementation.c \
+				 $(LIBRETRO_COMM_DIR)/compat/compat_strl.c \
+				 $(LIBRETRO_COMM_DIR)/compat/compat_snprintf.c \
+				 $(LIBRETRO_COMM_DIR)/compat/compat_strcasestr.c \
+				 $(LIBRETRO_COMM_DIR)/compat/compat_posix_string.c \
+				 $(LIBRETRO_COMM_DIR)/compat/fopen_utf8.c \
+				 $(LIBRETRO_COMM_DIR)/encodings/encoding_utf.c \
+				 $(LIBRETRO_COMM_DIR)/features/features_cpu.c
+endif
+
+ifeq ($(STATIC_LINKING),1)
+else
+SOURCES_C += $(LIBRETRO_COMM_DIR)/streams/file_stream.c \
+				 $(LIBRETRO_COMM_DIR)/lists/string_list.c \
+				 $(LIBRETRO_COMM_DIR)/string/stdstring.c \
+				 $(LIBRETRO_COMM_DIR)/string/rstrtod.c \
+				 $(LIBRETRO_COMM_DIR)/file/file_path.c \
+				 $(LIBRETRO_COMM_DIR)/file/file_path_io.c \
+				 $(LIBRETRO_COMM_DIR)/file/retro_dirent.c \
+				 $(LIBRETRO_COMM_DIR)/time/rtime.c
+
+ifeq ($(HAVE_OPENGL),1)
+SOURCES_C += $(LIBRETRO_COMM_DIR)/gfx/gl_capabilities.c
+endif
+endif
+
+ifeq ($(HAVE_GLIDEN64),1)
+CFLAGS   += -DHAVE_GLIDEN64 -DMUPENPLUSAPI -D__LIBRETRO__
+CXXFLAGS += -DHAVE_GLIDEN64 -DMUPENPLUSAPI -D__LIBRETRO__
+
+# The texture hash is libretro-common xxh3 (encoding_xxh3.c).
+
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/StereoJournal.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/N64.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/gDP.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/TexrectDrawer.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/FrameBufferInfo.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/ZlutTexture.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/PaletteTexture.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/NoiseTexture.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/StereoFrames.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/TextureFilterHandler.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/PostProcessor.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/Config.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/CombinerKey.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/CombinerOptions.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/Graphics/CombinerValues.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/Graphics/Context.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/Graphics/FramebufferFormats.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/Graphics/OpenGLContext/GLFunctions.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/Graphics/OpenGLContext/opengl_Utils.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/Graphics/OpenGLContext/opengl_GLInfo.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/Graphics/ColorBufferReader.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/DisplayWindowGpu.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/Graphics/OpenGLContext/opengl_ColorBufferReader.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/Graphics/OpenGLContext/opengl_BufferedDrawer.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/Graphics/OpenGLContext/opengl_UnbufferedDrawer.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/Graphics/OpenGLContext/opengl_BufferManipulationObjectFactory.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/Graphics/OpenGLContext/opengl_TextureManipulationObjectFactory.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/Graphics/OpenGLContext/opengl_CachedFunctions.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/Graphics/OpenGLContext/opengl_ContextImpl.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/Graphics/OpenGLContext/GLSL/glsl_Utils.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/Graphics/OpenGLContext/GLSL/glsl_FXAA.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/Graphics/OpenGLContext/GLSL/glsl_CombinerProgramImpl.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/Graphics/OpenGLContext/GLSL/glsl_CombinerProgramUniformFactory.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/Graphics/OpenGLContext/GLSL/glsl_ShaderStorage.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/Graphics/OpenGLContext/GLSL/glsl_SpecialShadersFactory.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/Graphics/OpenGLContext/GLSL/glsl_CombinerProgramBuilder.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/BufferCopy/RDRAMtoColorBuffer.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/BufferCopy/DepthBufferToRDRAM.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/BufferCopy/ColorBufferToRDRAM.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/GraphicsDrawer.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/FrameBufferTextures.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/FrameBuffer.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/Graphics/VulkanContext/vk_ColorBufferReader.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/Graphics/VulkanContext/vk_ContextImpl.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/Graphics/VulkanContext/vk_cache.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/Graphics/CombinerStages.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/Combiner.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/CombinerTable.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/PluginAPI.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/DisplayWindow.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/DepthBuffer.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/CombinerDecode.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/TextureDecode.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/TextureSizes.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/Textures.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/uCodes/S2DEX_gfx.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/TextureLRU.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/VIUpdate.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/FrameBufferRdram.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/FrameBufferList.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/RdramWrite.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/RdramToColor.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/TriangleList.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/TriangleClip.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/LleTriangle.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/DrawerViewport.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/DrawerStates.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/DrawerRect.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/TexrectSpecial.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/BlendMode.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/mupenplus/Config_mupenplus.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/gSP.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/GBI.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/RSP.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/VI.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/SoftwareRender.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/DepthBufferRender/ClipPolygon.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/DepthBufferRender/DepthBufferRender.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/RDP.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/CRC_OPT.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/GLideN64.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/uCodes/F5Indi_Naboo.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/uCodes/F5Rogue.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/uCodes/S2DEX.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/uCodes/ZSort.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/uCodes/ZSortBOSS.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/uCodes/T3DUX.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/uCodes/Turbo3D.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/uCodes/F3DEX2.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/uCodes/F3DEX2ACCLAIM.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/uCodes/F3DFLX2.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/uCodes/L3D.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/uCodes/L3DEX.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/uCodes/L3DEX2.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/uCodes/F3DEX3.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/uCodes/F3DEX095.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/uCodes/F3DZEX2.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/uCodes/F3DPD.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/uCodes/F3DTEXA.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/uCodes/F3DGOLDEN.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/uCodes/S2DEX2.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/uCodes/F3DBETA.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/uCodes/F3DAM.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/uCodes/F3DEX.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/uCodes/F3DSETA.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/uCodes/F3DDKR.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/uCodes/F3DEX2CBFD.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/uCodes/F3D.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/convert.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/RSP_LoadMatrix.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/Graphics/VulkanContext/vk_spirv.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/Graphics/VulkanContext/vk_shaders.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/Graphics/VulkanContext/vk_renderer.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/Graphics/VulkanContext/vk_device.c
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/Graphics/VulkanContext/vk_upscaler.c
+ifneq ($(HAVE_PARALLEL),1)
+SOURCES_C     += $(VIDEODIR_PARALLEL)/parallel-rdp/parallel-rdp/rdp_worker.c
+SOURCES_C     += $(VIDEODIR_PARALLEL)/parallel-rdp/parallel-rdp/temporal_upscaler.c
+endif
+INCFLAGS      += -I$(VIDEODIR_PARALLEL)/parallel-rdp/vulkan-headers/include -I$(VIDEODIR_PARALLEL)/parallel-rdp/parallel-rdp -I$(CORE_DIR)/src/api -I$(VIDEODIR_GLIDEN64)/src/Graphics/VulkanContext
+
+# GLideNHQ's texture filters, its gzip files, its resampler, its quantizer,
+# its image files, its checksums, pool and buffers, and its texture caches
+# (C89)
+SOURCES_C += $(VIDEODIR_GLIDEN64)/src/GLideNHQ/TextureFilters.c \
+	$(VIDEODIR_GLIDEN64)/src/GLideNHQ/TextureFilters_2xsai.c \
+	$(VIDEODIR_GLIDEN64)/src/GLideNHQ/TextureFilters_hq2x.c \
+	$(VIDEODIR_GLIDEN64)/src/GLideNHQ/TextureFilters_hq4x.c \
+	$(VIDEODIR_GLIDEN64)/src/GLideNHQ/TextureFilters_xbrz.c \
+	$(VIDEODIR_GLIDEN64)/src/GLideNHQ/TxGz.c \
+	$(VIDEODIR_GLIDEN64)/src/GLideNHQ/TxReSample.c \
+	$(VIDEODIR_GLIDEN64)/src/GLideNHQ/TxQuantize.c \
+	$(VIDEODIR_GLIDEN64)/src/GLideNHQ/TxImage.c \
+	$(VIDEODIR_GLIDEN64)/src/GLideNHQ/TxUtil.c \
+	$(VIDEODIR_GLIDEN64)/src/GLideNHQ/TxCache.c \
+	$(VIDEODIR_GLIDEN64)/src/GLideNHQ/TxTexCache.c \
+	$(VIDEODIR_GLIDEN64)/src/GLideNHQ/TxHiResCache.c \
+	$(VIDEODIR_GLIDEN64)/src/GLideNHQ/TxFilter.c
+
+# GLideNHQ's persistent filter/quantize pool (C89)
+SOURCES_C += $(VIDEODIR_GLIDEN64)/src/GLideNHQ/txpool.c
+
+ifeq ($(HAVE_NEON),1)
+	SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/Neon/3DMathNeon.c \
+					 $(VIDEODIR_GLIDEN64)/src/Neon/gSPNeon.c
+else
+	SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/3DMath.c
+endif
+endif
+
+ifneq (,$(filter 1,$(HAVE_GLIDEN64) $(HAVE_GLN64) $(HAVE_RICE)))
+SOURCES_C     += $(VIDEODIR_GLIDEN64)/src/CombinerKeyJournal.c
+endif
+
+ifeq ($(HAVE_GLN64),1)
+CFLAGS   += -DHAVE_GLN64
+CXXFLAGS += -DHAVE_GLN64
+
+SOURCES_C += $(VIDEODIR_GLN64)/3DMath.c \
+            $(VIDEODIR_GLN64)/glN64Config.c \
+				$(VIDEODIR_GLN64)/Combiner_gles2n64.c \
+            $(VIDEODIR_GLN64)/FrameBuffer_gles2n64.c \
+            $(VIDEODIR_GLN64)/Hash.c \
+            $(VIDEODIR_GLN64)/DepthBuffer.c \
+            $(VIDEODIR_GLN64)/F3DEX2CBFD.c \
+            $(VIDEODIR_GLN64)/F3D.c \
+            $(VIDEODIR_GLN64)/F3DDKR.c \
+            $(VIDEODIR_GLN64)/F3DEX2.c \
+            $(VIDEODIR_GLN64)/F3DEX.c \
+            $(VIDEODIR_GLN64)/F3DPD.c \
+            $(VIDEODIR_GLN64)/F3DSWSE.c \
+            $(VIDEODIR_GLN64)/F3DWRUS.c \
+            $(VIDEODIR_GLN64)/GBI.c \
+            $(VIDEODIR_GLN64)/gDP_gles2n64.c \
+            $(VIDEODIR_GLN64)/gles2N64.c \
+            $(VIDEODIR_GLN64)/gSP_gles2n64.c \
+            $(VIDEODIR_GLN64)/L3D.c \
+            $(VIDEODIR_GLN64)/L3DEX2.c \
+            $(VIDEODIR_GLN64)/L3DEX.c \
+            $(VIDEODIR_GLN64)/N64.c \
+            $(VIDEODIR_GLN64)/OpenGL.c \
+            $(VIDEODIR_GLN64)/RDP.c \
+            $(VIDEODIR_GLN64)/gles2n64_rsp.c \
+            $(VIDEODIR_GLN64)/S2DEX2.c \
+            $(VIDEODIR_GLN64)/S2DEX.c \
+            $(VIDEODIR_GLN64)/ShaderCombiner.c \
+            $(VIDEODIR_GLN64)/Textures.c \
+            $(VIDEODIR_GLN64)/Turbo3D.c \
+            $(VIDEODIR_GLN64)/ZSort.c \
+            $(VIDEODIR_GLN64)/VI.c
+endif
+
+ifeq ($(HAVE_NEON),1)
+endif
+
+
+SOURCES_C   += $(ROOT_DIR)/Graphics/RSP/gSP_funcs_C.c \
+					$(ROOT_DIR)/Graphics/RSP/gSP_state.c \
+				 	$(ROOT_DIR)/Graphics/RDP/gDP_funcs_C.c \
+					$(ROOT_DIR)/Graphics/RDP/gDP_state.c \
+					$(ROOT_DIR)/Graphics/RDP/RDP_state.c \
+					$(ROOT_DIR)/Graphics/RSP/RSP_state.c \
+					$(ROOT_DIR)/Graphics/3dmaths.c \
+					$(ROOT_DIR)/Graphics/rdp_coverage.c \
+					$(ROOT_DIR)/Graphics/HLE/Microcode/Fast3D.c
+SOURCES_CXX += $(ROOT_DIR)/Graphics/RSP/gSP_funcs.cpp \
+				 $(ROOT_DIR)/Graphics/RDP/gDP_funcs.cpp
+
+SOURCES_C += $(ROOT_DIR)/Graphics/plugins.c
+
+ifeq ($(HAVE_GLIDE64),1)
+CFLAGS   += -DHAVE_GLIDE64
+CXXFLAGS += -DHAVE_GLIDE64
+SOURCES_C += $(VIDEODIR_GLIDE)/Glide64/glide64_3dmath.c \
+            $(VIDEODIR_GLIDE)/Glide64/Framebuffer_glide64.c \
+            $(VIDEODIR_GLIDE)/Glide64/Glide64_Ini.c \
+            $(VIDEODIR_GLIDE)/Glide64/glidemain.c \
+            $(VIDEODIR_GLIDE)/Glide64/glide64_util.c \
+				$(VIDEODIR_GLIDE)/Glide64/Glide64_UCode.c \
+            $(VIDEODIR_GLIDE)/Glide64/glide64_gSP.c \
+            $(VIDEODIR_GLIDE)/Glide64/glide64_gDP.c \
+            $(VIDEODIR_GLIDE)/Glide64/glide64_lle_tri.c \
+            $(VIDEODIR_GLIDE)/Glide64/Combine.c \
+            $(VIDEODIR_GLIDE)/Glide64/TexCache.c \
+				$(VIDEODIR_GLIDE)/Glide64/MiClWr.c \
+            $(VIDEODIR_GLIDE)/Glide64/TexLoad.c \
+            $(VIDEODIR_GLIDE)/Glide64/TexLoadBlock.c \
+				$(VIDEODIR_GLIDE)/Glide64/glide64_rdp.c
+
+# Glitch64
+SOURCES_C   += $(VIDEODIR_GLIDE)/Glitch64/glitch64_combiner.c $(VIDEODIR_GLIDE)/Glitch64/glitch64_n64_combiner.c \
+            $(VIDEODIR_GLIDE)/Glitch64/geometry.c \
+            $(VIDEODIR_GLIDE)/Glitch64/glitchmain.c \
+            $(VIDEODIR_GLIDE)/Glitch64/glitch64_textures.c \
+            $(VIDEODIR_GLIDE)/Glitch64/glitch64_vk.c \
+            $(VIDEODIR_GLIDE)/Glitch64/glitch64_vk_cache.c
+ifeq ($(HAVE_GLIDEN64),1)
+# its Vulkan shaders, written with GLideN64's SPIR-V writer
+SOURCES_C   += $(VIDEODIR_GLIDE)/Glitch64/glitch64_vk_shaders.c
+endif
+endif
+
+### Shared HLE command emitter (backend-agnostic) ###
+# The rdp_emit_* sources walk an F3DEX2/S2DEX display list and synthesize a
+# standard RDP command FIFO; they are used by both the angrylion and the
+# parallel-rdp HLE-graphics paths.  Built once if either backend is enabled.
+RDP_EMIT_SOURCES_C := \
+				   $(VIDEODIR_ANGRYLION)/rdp_emit.c \
+				   $(VIDEODIR_ANGRYLION)/rdp_emit_bridge.c \
+				   $(VIDEODIR_ANGRYLION)/rdp_emit_rsp.c \
+				   $(VIDEODIR_ANGRYLION)/rdp_emit_frontend.c \
+				   $(VIDEODIR_ANGRYLION)/rdp_emit_s2dex.c \
+				   $(VIDEODIR_ANGRYLION)/rdp_emit_f3dex2.c \
+				   $(VIDEODIR_ANGRYLION)/rdp_emit_f3d.c \
+				   $(VIDEODIR_ANGRYLION)/rdp_emit_f3ddkr.c \
+				   $(VIDEODIR_ANGRYLION)/rdp_emit_t3dux.c \
+				   $(VIDEODIR_ANGRYLION)/rdp_emit_turbo3d.c \
+            $(VIDEODIR_ANGRYLION)/rdp_emit_rs.c \
+            $(VIDEODIR_ANGRYLION)/rdp_emit_zboss.c \
+            $(VIDEODIR_ANGRYLION)/rdp_emit_zsort.c \
+            $(VIDEODIR_ANGRYLION)/rdp_emit_naboo.c \
+            $(VIDEODIR_ANGRYLION)/rdp_emit_f3dtri.c \
+				   $(VIDEODIR_ANGRYLION)/rdp_emit_hle.c
+
+HAVE_RDP_EMIT := 0
+
+ifeq ($(HAVE_THR_AL), 1)
+CFLAGS      += -DHAVE_THR_AL
+CXXFLAGS    += -DHAVE_THR_AL
+### LUAp0rt V1_C5 (public): the software-renderer slot is served by SoftRDP, built outside this Makefile ###
+# Audio task capture for the cxd4 replay oracle (mupen64plus-rsp-hle/src/
+# hle_audit_capture.h).  Off by default; the tool compiles out entirely.
+ifeq ($(HAVE_HLE_AUDIT), 1)
+	CFLAGS += -DHLE_AUDIT_CAPTURE
+endif
+
+ifeq ($(HAVE_RDP_DUMP), 1)
+	SOURCES_C += $(VIDEODIR_ANGRYLION)/rdp_dump.c
+	CFLAGS   += -DHAVE_RDP_DUMP
+	CXXFLAGS += -DHAVE_RDP_DUMP
+endif
+endif
+
+ifeq ($(HAVE_PARALLEL),1)
+	PARALLEL_RDP_IMPLEMENTATION = $(VIDEODIR_PARALLEL)/parallel-rdp
+	include $(PARALLEL_RDP_IMPLEMENTATION)/config.mk
+	CFLAGS   += $(PARALLEL_RDP_CFLAGS) -DHAVE_PARALLEL
+	CXXFLAGS += $(PARALLEL_RDP_CXXFLAGS) -DHAVE_PARALLEL
+	# a build that checks every RDRAM upload and readback against a full
+	# one, and stops at the first difference (tools/ci/parallel_rdp_rdram.py)
+	ifeq ($(PARALLEL_RDP_VERIFY_UPLOADS),1)
+		CFLAGS   += -DPARALLEL_RDP_VERIFY_UPLOADS
+		CXXFLAGS += -DPARALLEL_RDP_VERIFY_UPLOADS
+	endif
+	INCFLAGS += $(PARALLEL_RDP_INCLUDE_DIRS)
+	SOURCES_CXX += $(PARALLEL_RDP_SOURCES_CXX)
+	# Nothing there throws, catches or uses the standard library
+	PARALLEL_RDP_NOEXCEPT_OBJECTS := $(PARALLEL_RDP_SOURCES_CXX:.cpp=.o)
+	SOURCES_C += $(PARALLEL_RDP_SOURCES_C) $(VIDEODIR_PARALLEL)/parallel.c $(VIDEODIR_PARALLEL)/parallel_hle.c $(VIDEODIR_PARALLEL)/rdp_intake.c \
+		$(VIDEODIR_PARALLEL)/rdp_pipeline_files.c $(VIDEODIR_PARALLEL)/rdp_upscaler_policy.c
+	LDFLAGS += $(PARALLEL_RDP_LDFLAGS)
+	HAVE_RDP_EMIT := 1
+endif
+
+# rthreads and its eventcount: angrylion's worker pool, parallel-rdp's
+# command ring and workers, and GLideNHQ's filter pool all park on
+# retro_eventcount
+ifneq ($(filter 1,$(HAVE_THR_AL) $(HAVE_PARALLEL) $(HAVE_GLIDEN64)),)
+SOURCES_C   += $(LIBRETRO_COMM_DIR)/rthreads/rthreads.c \
+               $(LIBRETRO_COMM_DIR)/rthreads/retro_eventcount.c
+endif
+
+### Build the shared HLE command emitter once if any backend needs it ###
+ifeq ($(HAVE_RDP_EMIT), 1)
+	SOURCES_C += $(RDP_EMIT_SOURCES_C)
+endif
+
+ifeq ($(HAVE_PARALLEL_RSP), 1)
+	PARALLEL_RSP_ARCH := x86_64
+	SOURCES_CXX += $(RSPDIR_PARALLEL)/parallel.cpp \
+				   $(RSPDIR_PARALLEL)/rsp_disasm.cpp \
+				   $(wildcard $(RSPDIR_PARALLEL)/rsp/*.cpp) \
+				   $(wildcard $(RSPDIR_PARALLEL)/arch/$(PARALLEL_RSP_ARCH)/rsp/*.cpp)
+ifneq ($(DEBUG_JIT),)
+	CXXFLAGS += -DDEBUG_JIT
+	SOURCES_CXX += $(RSPDIR_PARALLEL)/debug_jit.cpp \
+				   $(RSPDIR_PARALLEL)/rsp.cpp
+	LDFLAGS += -ldl
+else
+	INCFLAGS += -I$(RSPDIR_PARALLEL)/arch/simd/rsp
+	SOURCES_CXX += $(RSPDIR_PARALLEL)/rsp_jit.cpp \
+				   $(RSPDIR_PARALLEL)/jit_allocator.cpp \
+				   $(RSPDIR_PARALLEL)/arch/simd/rsp/rsp_core.cpp
+	SOURCES_C += \
+				 $(RSPDIR_PARALLEL)/lightning/lib/jit_disasm.c \
+				 $(RSPDIR_PARALLEL)/lightning/lib/jit_memory.c \
+				 $(RSPDIR_PARALLEL)/lightning/lib/jit_names.c \
+				 $(RSPDIR_PARALLEL)/lightning/lib/jit_note.c \
+				 $(RSPDIR_PARALLEL)/lightning/lib/jit_print.c \
+				 $(RSPDIR_PARALLEL)/lightning/lib/jit_size.c \
+				 $(RSPDIR_PARALLEL)/lightning/lib/lightning.c
+
+ifneq (,$(findstring win,$(platform)))
+	SOURCES_C += $(RSPDIR_PARALLEL)/win32/mman/sys/mman.c
+	CFLAGS += -I$(RSPDIR_PARALLEL)/win32/mman
+endif
+endif
+
+	CXXFLAGS += -I$(RSPDIR_PARALLEL)/arch/$(PARALLEL_RSP_ARCH)/rsp -I$(RSPDIR_PARALLEL)/lightning/include
+	CFLAGS += -DHAVE_PARALLEL_RSP -DPARALLEL_INTEGRATION -I$(RSPDIR_PARALLEL)/lightning/include
+	CXXFLAGS += -DHAVE_PARALLEL_RSP -DPARALLEL_INTEGRATION
+endif
+
+ifeq ($(HAVE_OPENGL),1)
+ifeq ($(GLES3),1)
+	# GLES 3.x path. HAVE_OPENGLES3 makes glsm request a GLES3 context and
+	# enables the GLES3 wrappers in glsm.c; without it they compile to stubs.
+	GLFLAGS += -DHAVE_OPENGLES -DHAVE_OPENGLES3 -DDISABLE_3POINT
+	SOURCES_C += $(LIBRETRO_DIR)/glsym/glsym_es3.c
+else ifeq ($(GLES),1)
+	GLFLAGS += -DHAVE_OPENGLES -DHAVE_OPENGLES2 -DDISABLE_3POINT
+	SOURCES_C += $(LIBRETRO_DIR)/glsym/glsym_es2.c
+else
+	#Texture sampling enhancements.
+	GLFLAGS += -DENABLE_3POINT -DENABLE_TEXTURE_SAMPLING
+
+	GLFLAGS += -DHAVE_OPENGL
+	SOURCES_C += $(LIBRETRO_DIR)/glsym/glsym_gl.c
+endif
+SOURCES_C += $(LIBRETRO_COMM_DIR)/glsym/rglgen.c
+endif

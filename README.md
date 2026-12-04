@@ -1,305 +1,320 @@
-# LUAp0rt GBA
+<p align="center">
+  <img src="docs/assets/banner.svg" width="100%" alt="LUAp0rt: One Runtime. Multiple Systems. An Extensible Foundation. A reusable runtime and multi-system emulation platform for PlayStation 5.">
+</p>
 
-### GAME BOY ADVANCE FOR PLAYSTATION 5
+<p align="center">
+  <a href="../../releases/latest"><img src="docs/assets/download-button.svg" width="300" alt="Download LUAp0rt 1.0"></a>
+</p>
 
-**Created by NBT**
+<p align="center">
+  <a href="#quick-start"><b>Quick Start</b></a> &nbsp;·&nbsp;
+  <a href="#the-platform">The platform</a> &nbsp;·&nbsp;
+  <a href="#how-it-works">How it works</a> &nbsp;·&nbsp;
+  <a href="#measured-on-real-hardware">Performance</a> &nbsp;·&nbsp;
+  <a href="#roadmap">Roadmap</a> &nbsp;·&nbsp;
+  <a href="#for-developers">Developers</a> &nbsp;·&nbsp;
+  <a href="#credits">Credits</a>
+</p>
 
-**Version: v0.2.0** (payload v0.0.1, unchanged) · **Desktop launcher 2.0**
+<br>
 
-![LUAp0rt Launcher dashboard](docs/launcher-dashboard.png)
+**LUAp0rt** brings your own **Game Boy Advance (GBA), Super Nintendo (SNES), PlayStation (PS1) and Nintendo 64 (N64)** games to the **PlayStation 5 (PS5)**: one console-style menu, straight from a USB drive.
 
----
+It is built on one idea. Video, sound, controllers, saves, USB files and memory are solved **once**, in a reusable runtime, and every emulator is a small, independent adapter on top of it. LUAp0rt began as a single Game Boy Advance emulator. Version 1.0 is that runtime grown into a platform.
 
-## Disclaimer — read this first
+<p align="center">
+  <img src="docs/assets/at-a-glance.svg" width="100%" alt="LUAp0rt 1.0 at a glance: 1 reusable runtime. 4 integrated emulator systems: GBA, SNES, PS1, N64. 6 logical CPUs in the validated scheduling configuration. Free and open source. Native emulation inside the retail PS5 sandbox.">
+</p>
 
-LUAp0rt GBA is an independent, non-commercial homebrew project provided **for
-educational and research purposes only**. It is not affiliated with, endorsed
-by, or supported by Sony Interactive Entertainment or Nintendo. It is provided
-**"as is", without warranty of any kind** (see [`LICENSE`](LICENSE), sections
-11 and 12).
+> [!IMPORTANT]
+> LUAp0rt contains **no games, no BIOS files and no console firmware**. You use your own, legitimately obtained copies. LUAp0rt is an independent homebrew project. It is not affiliated with or endorsed by Sony Interactive Entertainment, Nintendo or Sega.
 
-**You use it entirely at your own risk. The author is not responsible for any
-damage to your console, computer, data, accounts or other property, or for any
-other loss arising from its use, misuse, or inability to use it.** Running
-homebrew may void warranties or breach terms of service. You are responsible
-for complying with the laws of your jurisdiction and for supplying only games
-and firmware you are legally entitled to use. No ROMs, no BIOS and no user
-data are included or linked, and none will be.
+<br>
 
----
+## Quick Start
 
-## What this is
+<p align="center">
+  <img src="docs/assets/install-steps.svg" width="100%" alt="Step 1: connect a USB drive to your PC. Step 2: run LUAp0rt Setup and add your games. Step 3: plug the drive into your PS5 and start LUAp0rt.">
+</p>
 
-**LUAp0rt GBA** is a Game Boy Advance emulator integration for the PlayStation 5.
+> [!NOTE]
+> **LUAp0rt is started on the PS5 through [Luac0re](https://github.com/Gezine/Luac0re), created by Gezine.** Luac0re is what makes running LUAp0rt possible. Thank you, Gezine.
 
-It is built around **LUAp0rt** — a reusable runtime and platform architecture
-created by NBT for running native code payloads on the PS5 — combined with the
-**gpSP** Game Boy Advance emulator core. LUAp0rt provides the platform layer
-(memory, video, audio, input, file access and session lifecycle); gpSP provides
-the GBA emulation. LUAp0rt GBA is the integration of the two, plus a ROM picker
-and save system built for the console.
+### Before you begin (one time)
 
-**The Windows desktop launcher** (added in v0.1.0, reworked in v0.2.0) sends
-your games and BIOS to the console and starts the emulator with one button, no
-Python or command line needed. The emulator payload itself is the
-hardware-validated v0.0.1 binary, byte for byte.
+| Where | You need | Get it here |
+|---|---|---|
+| **PS5** | **Luac0re 2.4b by Gezine**, working in *Star Wars Racer Revenge* | Official release: **[Luac0re 2.4b](https://github.com/Gezine/Luac0re/releases/tag/2.4b)**. It needs its own save preparation first: [the PS5 side](#the-ps5-side-luac0re-by-gezine) |
+| **PC** | **Python 3.8 or newer** | Official download: **<https://www.python.org/downloads/>**. Tick **"Add python.exe to PATH"** in the installer: [details](#installing-python-on-windows) |
+| **PC** | **LUAp0rt 1.0** | Download [`LUAp0rt_v1.0.zip`](../../releases/latest) and unzip it into a folder |
+| **Yours** | A USB drive, your own games, and BIOS files for some systems | [What you need](#what-you-need) |
 
-> **A note on expectations.** This is an early release. The features below were
-> tested on hardware with specific games, but **no claim is made that any
-> particular game works, or that the GBA library is broadly compatible.** Some
-> games will not run correctly.
+### 1. Connect a USB drive to your PC
 
----
+Any USB flash drive or USB SSD formatted as **exFAT** (recommended) or FAT32. Nothing on it is deleted or formatted.
 
-## Quick Start (Windows, with the launcher)
+### 2. Run LUAp0rt Setup and add your games
 
-### 1. You need to supply two things yourself
+Double-click **`LUAp0rt_Setup.bat`**. Setup walks you through every step in a window:
 
-LUAp0rt GBA ships **no games and no console firmware**.
+1. **Choose your drive**, then press **Prepare the drive**. Setup creates one folder, `LUAp0rt`, and puts everything inside it.
+2. **Add your games** with *Add Folder* (or *Add games* on a system's row). You do not need to sort anything: Setup recognises each game's system by its file type.
+3. **Pick the menu music** and let Setup **find cover artwork** for your games.
 
-| What | Rule |
-| --- | --- |
-| **GBA ROMs** | files ending in **`.gba`** (any case), in a folder on your PC |
-| **GBA BIOS** | a `gba_bios.bin` of **exactly 16,384 bytes** (any region; only the size is checked, a GBA requirement) |
+When Setup says **"Your drive is ready"**, eject the drive safely.
 
-You are responsible for supplying only games and firmware you are legally
-entitled to use.
+### 3. Connect the drive to your PS5 and start LUAp0rt
 
-### 2. Start the launcher
+1. Plug the drive into your PS5.
+2. Start *Star Wars Racer Revenge* and start Luac0re the way its instructions describe (**OPTIONS > HALL OF FAME**). Leave its listener waiting.
+3. On the PC, double-click **`Start_LUAp0rt.bat`**: this is LUAp0rt's official launcher. Type your PS5's network address (PS5: *Settings > Network > View Connection Status*), then type `SEND`.
+4. A few seconds later the LUAp0rt menu appears on your TV. Pick a system, pick a game, press **Play**.
 
-Extract the package, then double-click **`launcher\LUAp0rt-Launcher.exe`**.
-Keep it next to its `_internal` folder: the launcher is a folder build, and
-the exe does not run without it.
+To leave a game, hold **L1 + R1 + L2 + R2** for a moment. Next time, you only need step 3.
 
-Windows SmartScreen may warn that the program is unsigned: choose *More info →
-Run anyway*. The launcher starts a small local server (it listens on your PC
-only, never on the network) and opens the dashboard in your default browser. A
-tray icon and a small status window show that it is running; the console log
-and tool output live at the bottom of the dashboard.
+**The full walkthrough, with troubleshooting: [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md).**
 
-### 3. Follow the guided setup
+### The PS5 side: Luac0re by Gezine
 
-The first time, a six-step guide opens:
+LUAp0rt is a program that **Luac0re** runs. Luac0re is the Lua loader created by **Gezine**, and its listener is what receives LUAp0rt from your PC.
 
-1. **Console address** — enter the PS5's IP and press *Test*.
-2. **GBA BIOS** — point it at your `gba_bios.bin`; it is verified on the spot.
-3. **ROM folder** — pick the folder that holds your `.gba` files.
-4. **Arm the loader** — start your Luac0re Lua loader on the console so it is
-   listening on port 9026, then press *Check the loader*. The guide tells you
-   whether it answered.
-5. **Games to include** — include every game, or pick them yourself in the
-   library.
-6. **Ready** — press **Launch**.
+- **Official source:** <https://github.com/Gezine/Luac0re>
+- **Official release:** [Luac0re 2.4b](https://github.com/Gezine/Luac0re/releases/tag/2.4b)
 
-Everything is remembered, so later starts go straight to the dashboard. *Setup*
-in the top bar reruns the guide.
+Luac0re has to be working on your PS5 before LUAp0rt can start. Luac0re's own instructions list what that takes:
 
-### 4. Press Launch
+| Prerequisite | What Luac0re's instructions say |
+|---|---|
+| **The game** | *Star Wars Racer Revenge*, disc or digital, USA (CUSA03474) or EU (CUSA03492) |
+| **Luac0re's save data** | Luac0re comes with its own save for the game. It is larger than the game's normal save, so a save you already have cannot be used: **re-signing the included save for your account is mandatory** |
+| **A way to re-sign and import the save** | Luac0re points to the [remote_lua_loader setup guide](https://github.com/shahrilnet/remote_lua_loader/blob/main/SETUP.md). For a PS5, that guide asks for a PSN-activated PS5 and a jailbroken PS4 on a firmware no newer than the PS5's, and it brings the save to the PS5 on a USB drive through the PS5's own settings |
+| **Starting it** | Run the game and open **OPTIONS > HALL OF FAME** |
 
-The library is a checklist. When you press **Launch**, the BIOS and the checked
-games are sent to the console first (a progress window shows each file), then
-the emulator starts and its own log scrolls in below. **Games already on the
-console are skipped automatically**: a game is sent only if this launcher has
-not already sent that exact file, or the console has not reported it present
-with the same size. Once the emulator boots, each game shows **verified** from
-the console's own listing of `/temp0`.
+Gezine's instructions are the authority on all of this, and they can change: follow them, not this summary. LUAp0rt does not include Luac0re, the game or any save data.
 
-To add games later, drag and drop `.gba` files onto the library, or open the
-folder, copy them in, and press *Rescan*.
+LUAp0rt 1.0 was tested on PS5 system software 7.61 with the USA version of the game (CUSA03474). Other setups are untested.
 
-### Things the launcher tells you
+### Installing Python on Windows
 
-- **While the emulator is running, the loader is not listening.** To launch
-  again or send more games: hold **L1 + R1 + L2 + R2** to return to the ROM
-  picker, press **CIRCLE** to exit, re-arm the loader, then press Launch.
-- If anything is red when you press Launch, a dialog explains it and offers a
-  *Fix this* button for each item.
-- The payload's SHA-256 is checked against the frozen release value before every
-  launch. An unverified binary is refused unless you explicitly allow it.
+LUAp0rt Setup and the launcher are small Python programs, so your PC needs Python 3.8 or newer. It is free.
 
-Full details, including how to run the launcher from source on any platform:
-[`launcher/README.md`](launcher/README.md).
+1. Open the official download page: **<https://www.python.org/downloads/>** and press the yellow **Download Python** button.
+2. Run the installer. On its first screen, tick **"Add python.exe to PATH"**, then choose **Install Now**.
+3. That's all. If Setup needs one extra package (Pillow, for cover artwork), it asks you before installing it.
 
----
+### What you need
 
-## Launching without the launcher
+| You need | Details |
+|---|---|
+| **A PS5 with Luac0re working** | [Luac0re by Gezine](https://github.com/Gezine/Luac0re), in *Star Wars Racer Revenge*: see [the PS5 side](#the-ps5-side-luac0re-by-gezine). **LUAp0rt does not include Luac0re, the game or any save data.** |
+| **A Windows PC** | Windows 11 (tested) or Windows 10 (not yet tested), on the same home network as the PS5, with [Python 3.8 or newer](#installing-python-on-windows) |
+| **A USB drive** | exFAT (recommended) or FAT32, plugged directly into the PS5. Not NTFS |
+| **Your own games** | See [supported systems](#supported-systems). Unzipped |
+| **Your own BIOS files** | **Game Boy Advance:** `gba_bios.bin` is **required** for GBA games. **PlayStation:** a PlayStation BIOS is recommended; without one, a built-in replacement runs fewer games. **Super Nintendo and Nintendo 64:** none needed. Setup's *Add BIOS file* button puts them in the right place |
 
-The launcher only runs the tools that ship in this package. From the package
-root, the payload can be sent by hand:
+<br>
 
-```sh
-python source-snapshot/tools/send.py <PS5_IP> binary/m16cgpsp.lua binary/m16cgpsp.bin
+## The platform
+
+<p align="center">
+  <img src="docs/assets/experience.svg" width="100%" alt="A polished frontend: one menu for every system. USB loading: your games live on a USB drive and are found automatically. Cover artwork, matched to your games by LUAp0rt Setup. Save mirroring: saves backed up to the drive, with a previous copy kept.">
+</p>
+
+| | In LUAp0rt 1.0 |
+|---|---|
+| **One reusable runtime** | One platform layer provides video, audio, input, timing, saves, USB files, memory and threads. Every program is built on it |
+| **Independent adapters** | Each system is an emulator core plus a LUAp0rt adapter. One can be improved, replaced or added without touching the others |
+| **Seamless switching** | Only one program is in memory at a time. It is checked byte for byte before it runs, and its memory is taken back when it returns. Menu to game to another system, with no restart |
+| **Native, inside the sandbox** | The emulators are native PS5 programs that run inside the sandbox of a retail console. Nothing is installed, and nothing stays on the console except your game saves |
+| **Six logical CPUs** | Programs inherit three logical CPUs. The Nintendo 64 program places its render workers on three more, chosen by measuring the console, and falls back to three if the console refuses |
+| **Saves you can trust** | Saves stay on the console and are mirrored to the USB drive: the newest and the previous copy, each checked after writing. A blank or damaged save never replaces a good backup |
+| **Picture and sound** | Native and Enhanced 2× rendering on PlayStation and Nintendo 64. Super Nintendo SA-1, Super FX and Cx4 chips. Sound fixed system by system, and passed by ear |
+| **Free and open source** | GNU GPL version 2 or later, with the complete source. One command rebuilds every program, and with the tested toolchain the result matches the release byte for byte |
+
+### Supported systems
+
+| System | Emulator core | Game files | Graphics | On the tested games |
+|---|---|---|---|---|
+| **Game Boy Advance** (GBA) | gpSP | `.gba` | Native | Full speed, clean sound |
+| **Super Nintendo** (SNES) | LakeSnes, with SA-1, Super FX and Cx4 chips | `.sfc` `.smc` | Native | Full speed, clean sound |
+| **PlayStation** (PS1) | PCSX-ReARMed | `.cue` with its `.bin` files, or `.pbp` | Native or Enhanced 2× | About full speed in both modes |
+| **Nintendo 64** (N64) | parallel-n64 (mupen64plus) with the SoftRDP renderer | `.z64` `.n64` `.v64` | Native or Enhanced 2× | Native: full speed, clean sound. Enhanced 2×: [below full speed](#known-limitations) |
+
+> [!NOTE]
+> **PlayStation discs:** LUAp0rt 1.0 starts `.cue` (with its `.bin` tracks) and `.pbp` games. `.chd` and `.m3u` files are **not** supported in 1.0, and Setup leaves them out when it copies your games.
+
+No list of working games is promised. "Tested games" means the games used in LUAp0rt's hardware test sessions: see [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
+
+<br>
+
+## How it works
+
+<p align="center">
+  <img src="docs/assets/architecture.svg" width="100%" alt="Architecture: on the PC, LUAp0rt Setup prepares the USB drive and Start_LUAp0rt sends LUAp0rt to the console. On the PS5, Luac0re runs the LUAp0rt launcher, which loads one program at a time: the frontend or an emulator program. Every program is an emulator core plus a LUAp0rt adapter, and all of them share the LUAp0rt runtime.">
+</p>
+
+- **On your PC**, *LUAp0rt Setup* prepares the USB drive, and *Start_LUAp0rt* checks LUAp0rt's files and sends them to the console once. After the menu appears, the PC is no longer used.
+- **On the PS5**, the *LUAp0rt launcher* receives one bundle that holds six programs: the frontend and five emulator programs. It loads one at a time.
+- **Every program** stands on the same **LUAp0rt runtime**. That is why a new system needs an adapter, not a new platform.
+
+More detail: [docs/developer/ARCHITECTURE.md](docs/developer/ARCHITECTURE.md).
+
+<br>
+
+## Measured on real hardware
+
+Everything below was measured on a real PS5, not estimated on a PC.
+
+<p align="center">
+  <img src="docs/assets/performance-n64.svg" width="100%" alt="Nintendo 64 speed on PS5 hardware, where 60 is full speed. Ocarina of Time file select, Native: 50.8 before, 60.0 in LUAp0rt 1.0. Mortal Kombat 4 practice menu, Native: 47.8 before, 60.0. Super Mario 64, Native: full speed before and after. Super Mario 64 at Enhanced 2x: 31.5 before, 45.5, still below full speed.">
+</p>
+
+| System | Result on the tested games |
+|---|---|
+| **Game Boy Advance** | Full speed (59.7 frames per second), no audio starvation |
+| **Super Nintendo** | Full speed (59.7 frames per second), no audio starvation; Super FX 3D scenes without crackle |
+| **PlayStation** | About full speed at Native and at Enhanced 2× |
+| **Nintendo 64, Native** | 60.0: full speed with clean sound, in heavy scenes that ran at 43 to 51 before the scheduling work |
+| **Nintendo 64, Enhanced 2×** | 45.5 of 60 in Super Mario 64 (from about 31): faster, but not full speed, and the sound crackles |
+
+The Nintendo 64 gains come from spreading the renderer's workers over **six logical CPUs instead of three**, and from exact renderer shortcuts that skip work whose result cannot be seen. The method, every number and its limits: **[docs/PERFORMANCE.md](docs/PERFORMANCE.md)**.
+
+### Known limitations
+
+LUAp0rt says plainly what does not work yet.
+
+- **Nintendo 64 at Enhanced 2× is not full speed.** Super Mario 64 runs at about 45 of 60 frames per second, and **the sound crackles**. Native runs the tested games at full speed with clean sound.
+- **PlayStation games pause for about 0.8 seconds when they save**, with a brief sound dropout. Nothing is lost. Super Nintendo games pause for under a second.
+- **Super Nintendo games that need the DSP-1 chip** (for example *Super Mario Kart*) are not supported. SA-1, Super FX and Cx4 games are.
+- **PlayStation `.chd` and `.m3u` files** are not supported. Use `.cue` or `.pbp`.
+- **Starting LUAp0rt needs a Windows PC with Python**, every time. LUAp0rt returns to the game it was started from, not to the PS5 home screen.
+- **Restoring a save backup to the console is not automatic** in 1.0.
+- PlayStation 2, Dreamcast and GameCube tiles are shown as *coming soon*. They cannot be played.
+
+The full list: [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md). Three sentences in the 1.0 release files are worded wrongly; they are corrected in [docs/ERRATA.md](docs/ERRATA.md).
+
+<br>
+
+## Roadmap
+
+| Work | Status |
+|---|---|
+| Runtime, four systems, unified frontend, USB libraries, artwork, save backups, reproducible source build | ✅ **In LUAp0rt 1.0** |
+| **LUAp0rt-to-LUAp0rt netplay** | 🎯 **Major objective.** Not started |
+| Further scaling and rendering improvements, including full-speed Nintendo 64 at 2× | 🔭 Planned |
+| Additional emulator adapters | 🔭 Planned |
+| Wider compatibility and better save handling, including shorter save pauses | 🔭 Planned |
+| **LAMS**, the LUAp0rt Adaptive Memory System | 📐 Proposed |
+| GPU rendering (RADV) | ⏸️ Paused research |
+
+**The biggest goal ahead is netplay between two consoles that both run LUAp0rt.** The plan follows the platform's own shape: the generic parts (transport, sessions and synchronization) belong in the reusable runtime, and each system's own multiplayer behaviour belongs in its adapter. Running identical programs on both consoles helps, but it does not by itself guarantee that two emulators stay in step. Netplay has not been started, and 1.0 contains no network play of any kind.
+
+**LAMS** is a proposal for intelligent SSD-backed caching, streaming and working-set management: keeping in memory only what is needed right now, and letting a fast drive hold the rest. It does not turn storage into memory or give the console more RAM.
+
+**GPU rendering** was explored early and is paused. It is not an implemented feature and not a promised one: everything LUAp0rt draws is drawn on the CPU.
+
+Only the first row is part of 1.0. Details: [docs/ROADMAP.md](docs/ROADMAP.md).
+
+<br>
+
+## Project evolution
+
+<p align="center">
+  <img src="docs/assets/evolution.svg" width="100%" alt="Timeline: September 2026, LUAp0rt GBA v0.0.1, then v0.1.0 with a desktop launcher and v0.2.0 with launcher 2.0. December 2026: LUAp0rt 1.0, the platform.">
+</p>
+
+LUAp0rt began in September 2026 as **LUAp0rt GBA**: one emulator, on a runtime designed from the first day to be separable from it. Version 1.0 is that design carried through: four systems, a frontend in place of the ROM picker, and USB libraries in place of sending games over the network.
+
+**Nothing from the earlier releases has been removed.** Versions 0.0.1, 0.1.0 and 0.2.0 stay on the [Releases](../../releases) page, and their documents are kept in [docs/legacy](docs/legacy/README.md). The v0.2.0 desktop launcher belongs to LUAp0rt GBA and does not start LUAp0rt 1.0. The story in more detail: [docs/EVOLUTION.md](docs/EVOLUTION.md).
+
+<br>
+
+## For developers
+
+```bash
+# In WSL or Ubuntu (x86-64), from a clone of this repository:
+cd source
+bash build/build_all.sh
 ```
 
-Both files are required; the binary cannot be sent alone. Your PS5 Lua/JIT
-environment must already be running with its remote Lua loader listening. This
-package does not create that environment and does not describe how to obtain
-or set one up.
-
-Files can be sent by hand with the launcher's copy of the uploader:
-
-```sh
-python launcher/tools/upload.py <PS5_IP> <local file> /temp0/<name>
-```
-
-The console reads ROMs from `/temp0` (up to **64**, `.gba` only) and the BIOS
-from `/temp0/gba_bios.bin` (fallback `/savedata0/bios/gba_bios.bin`). More
-detail: [`docs/deploy-ps5.md`](docs/deploy-ps5.md).
-
----
-
-## Controls
-
-| Physical input | GBA key |
-| --- | --- |
-| **( X )** / **( O )** | **A** |
-| **Square** / **Triangle** | **B** |
-| **D-pad** | **D-pad** |
-| **L1** | **L** |
-| **R1** | **R** |
-| **OPTIONS** | **START** |
-| **TOUCHPAD** | **SELECT** |
-
-Two buttons are offered for each of A and B so you can hold the controller
-however feels natural.
-
-### Return to the ROM picker
-
-**Hold `L1` + `R1` + `L2` + `R2`** — all four shoulder buttons together. This
-ends the current game and returns you to the ROM picker. **CIRCLE** at the
-picker exits the emulator. `L2` and `R2` are intentionally not mapped to any
-GBA key, so this chord can never collide with gameplay input. Full detail:
-[`docs/controls.md`](docs/controls.md).
-
----
-
-## Saves
-
-**LUAp0rt GBA supports persistent in-game saves.** Your progress is written to
-the console and survives returning to the picker and relaunching.
-
-These save types were validated on real hardware: **SRAM, FLASH64, FLASH128,
-EEPROM512, EEPROM8K**. That covers the save hardware used by the great majority
-of GBA cartridges.
-
-> **This is not a promise that every game saves correctly.** It means each of
-> those five save classes was exercised on hardware and passed. Individual games
-> can still fail for reasons unrelated to save class.
-
----
-
-## Features
-
-Validated on PlayStation 5 hardware in v0.0.1:
-
-- **ROM picker** — browse and launch from up to 64 ROMs in `/temp0`
-- **GBA gameplay** — emulation via the gpSP core
-- **DualSense controls** — full mapping, described above
-- **Audio**
-- **Framebuffer presentation** — video output to the console display
-- **Large-ROM demand paging** — cartridges larger than the resident buffer
-  stream in on demand rather than needing to fit in memory at once
-- **Persistent saves** — the five save classes listed above
-- **Return-to-picker session lifecycle** — end a game and pick another without
-  relaunching the payload
-
-New in v0.1.0, on the PC side:
-
-- **Desktop launcher** — guided setup, checklist library, one-button send and
-  launch, drag-and-drop ROM import, live console log, loader and console
-  checks, tray icon and status window
-
-New in v0.2.0, on the PC side (payload unchanged):
-
-- **Rescan lists the console.** While the loader is armed, Rescan asks the
-  console what is in `/temp0` and shows it, including games that are not in
-  your folder, without launching. The same check runs after every send.
-- **One receiver per batch.** Games are sent through a single launcher-owned
-  receiver script per batch instead of one script per game, so long batches
-  no longer exhaust the host game; the console shows "Receiving <game>" for
-  each file.
-- **Clear selected ROMs** deletes selected games from the console (after
-  confirming); **Send selected ROMs** sends the selection without launching.
-- Leaked upload listeners on the console are closed automatically before a
-  batch, folder build for a faster start, file dialogs open in front, and the
-  loader row is red while the emulator runs.
-
-### Not in this release
-
-**Netplay is not included.** No networked or multiplayer functionality ships in
-this version. Other known limitations are documented in
-[`docs/limitations.md`](docs/limitations.md).
-
----
-
-## Legal and content policy
-
-- **LUAp0rt does not include commercial ROMs.**
-- **LUAp0rt does not include Nintendo's proprietary GBA BIOS.**
-- **LUAp0rt does not include user save data.**
-- **No download links for ROMs or proprietary BIOS files are provided here, and
-  none will be.**
-
-**Users are responsible for supplying any games or firmware they are legally
-entitled to use.**
-
----
-
-## License and credits
-
-**LUAp0rt — Created by NBT**
-
-```
-LUAp0rt
-Copyright (C) 2026 NBT
-
-Original LUAp0rt code is licensed under the GNU General Public
-License version 2 or, at your option, any later version.
-```
-
-**SPDX-License-Identifier: `GPL-2.0-or-later`**
-
-This covers **NBT's original LUAp0rt work only**, including the desktop launcher.
-
-### Third-party software
-
-This project incorporates and derives from software created by other people.
-**Those components remain the copyright of their respective authors and are
-distributed under their own licenses.** NBT is not the author of gpSP, LuaPSX,
-EmuC0re, libretro-common, Luac0re, mGBA, or any other upstream project — and
-none of those projects or their developers is the creator of LUAp0rt.
-
-The launcher executable bundles Python 3.11, Tcl/Tk, Pillow and pystray, and
-is packaged with PyInstaller; those run on the PC only and their license texts
-are in [`licenses/`](licenses/).
+That builds the six console programs, the bundle and the launcher, then compares all nine results with the released files, byte for byte. The last line reads `LUAP0RT 1.0 PORTABLE BUILD: PASS` only if every one is identical.
 
 | Document | What it covers |
-| --- | --- |
-| [`LICENSE`](LICENSE) | Canonical GNU GPL v2 text |
-| [`COPYRIGHT`](COPYRIGHT) | LUAp0rt's own copyright and license notice |
-| [`CREDITS.md`](CREDITS.md) | Who made what — LUAp0rt and every upstream project |
-| [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) | Full provenance and incorporation record |
-| [`licenses/`](licenses/) | Verbatim upstream license texts |
+|---|---|
+| [Developer guide](docs/developer/README.md) | Where to start, and a map of the source |
+| [Architecture](docs/developer/ARCHITECTURE.md) | The runtime, the launcher, the launch contract, adapters |
+| [Building](docs/developer/BUILDING.md) | Toolchain, the portable build, reproducibility and its limits |
+| [Performance](docs/PERFORMANCE.md) | Hardware measurements and how they were taken |
+| [Contributing](CONTRIBUTING.md) | Reporting problems and proposing changes |
 
----
+The [`source/`](source) folder is the published source archive `LUAp0rt_v1.0_source.zip`, file for file.
 
-## What is in this package
+<br>
 
-| Path | Contents |
-| --- | --- |
-| `launcher/` | The desktop launcher: `LUAp0rt-Launcher.exe` with its `_internal` runtime folder, its source, and the send/upload tools |
-| `binary/` | The shipping payload, loader, ELF and link map (unchanged since v0.0.1) |
-| `source-snapshot/` | Complete corresponding source for the shipping binary |
-| `docs/` | Controls, deployment, build reproduction, limitations, the dashboard screenshot |
-| `evidence/` | Hardware validation records, host gate results, manifests |
-| `licenses/` | Upstream license texts |
-| `SHA256SUMS` | SHA-256 of every file in this package |
+## Questions
 
-To check that your copy is intact:
+<details>
+<summary><b>Is LUAp0rt installed on my PS5?</b></summary>
 
-```sh
-sha256sum -c SHA256SUMS
-```
+No. Nothing stays on the console except your game saves. You start LUAp0rt from the PC each time.
+</details>
 
-Build instructions: [`docs/build-reproduction.md`](docs/build-reproduction.md).
-Full release record: [`RELEASE.md`](RELEASE.md).
+<details>
+<summary><b>Do I need to keep the PC on while I play?</b></summary>
+
+Only to start LUAp0rt. Once the menu appears, LUAp0rt runs from the console's memory and your USB drive.
+</details>
+
+<details>
+<summary><b>Does LUAp0rt send anything from my console to the internet or my PC?</b></summary>
+
+No. The released launcher sends no diagnostic log off the console. Setup uses the internet only when you ask it to download cover artwork (or to install Pillow, after asking).
+</details>
+
+<details>
+<summary><b>Will Setup delete anything on my USB drive?</b></summary>
+
+No. Setup never formats the drive and never deletes your files. It writes only inside the `LUAp0rt` folder, and asks before replacing anything you chose.
+</details>
+
+<details>
+<summary><b>The start window says a file is DIFFERENT or MISSING.</b></summary>
+
+Your download is damaged or incomplete. Download `LUAp0rt_v1.0.zip` again and unzip it into a new folder. The launcher refuses to send files that are not the released ones.
+</details>
+
+<details>
+<summary><b>Nothing appears on the TV.</b></summary>
+
+Close the game completely (PS button > Close Application), start it and Luac0re again, and run `Start_LUAp0rt.bat` once more. Do not send several times into the same session. More help: <a href="docs/GETTING_STARTED.md#if-something-goes-wrong">docs/GETTING_STARTED.md</a>.
+</details>
+
+<details>
+<summary><b>Is it legal?</b></summary>
+
+LUAp0rt itself is free software. Using it with games and BIOS files you do not own may not be legal where you live. You are responsible for what you run.
+</details>
+
+<br>
+
+## Credits
+
+**NBT — Creator and Lead Developer of LUAp0rt**
+
+**Special thanks to Gezine**, creator of [Luac0re](https://github.com/Gezine/Luac0re), the Lua loader that LUAp0rt is started through. Without Luac0re there would be no LUAp0rt on a PS5.
+
+**Sword** — Technical discussions, exploratory GPU/RADV research and community support.
+
+LUAp0rt also stands on the work of many other people: the authors of **gpSP**, **LakeSnes**, **FBNeo** and **ares**, **PCSX-ReARMed**, **parallel-n64** and **mupen64plus**, **cxd4**, **SoftRDP**, **CEN64** and **paraLLEl-RDP**, **LuaPSX**, **EmuC0re**, **GhostLdr**, and the projects Luac0re itself builds on. Who made what: **[CREDITS.md](CREDITS.md)**.
+
+### Licence
+
+- LUAp0rt is free software under the **GNU General Public License, version 2 or (at your option) any later version**: [LICENSE](LICENSE).
+- Every third-party component and its licence: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and the [licenses](licenses) folder.
+- LUAp0rt's menu music, sounds and artwork are original works made for LUAp0rt. Cover art is never included: Setup downloads it from the Libretro thumbnails project for your own use.
+
+### Disclaimer
+
+LUAp0rt is an independent, non-commercial homebrew project, provided for educational and research purposes, **as is and without warranty of any kind** (see [LICENSE](LICENSE), sections 11 and 12). You use it at your own risk. Running homebrew may void warranties or breach terms of service, and you are responsible for following the law where you live.
+
+LUAp0rt is not affiliated with or endorsed by Sony Interactive Entertainment, Nintendo, Sega or any game publisher. PlayStation, PlayStation 2, PS1 and PS5 are trademarks of Sony Interactive Entertainment; Game Boy Advance, GBA, Super Nintendo, SNES, Nintendo 64, N64 and Nintendo GameCube are trademarks of Nintendo; Dreamcast is a trademark of Sega. These names and their short forms are used only to say which systems LUAp0rt works with; they belong to their owners.

@@ -1,0 +1,10 @@
+# The repository's own documents: plain text with LF line endings.
+*.md   text eol=lf
+*.svg  text eol=lf
+*.yml  text eol=lf
+*.png  binary
+
+# source/ is the published archive LUAp0rt_v1.0_source.zip, file for file. Its files must reach every clone with the
+# exact bytes listed in source/MANIFEST.sha256, so git must never convert line endings (or anything else) in it.
+# This rule comes last so that it wins over the rules above.
+source/** -text

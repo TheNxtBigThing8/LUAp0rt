@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 560" width="1280" height="560" role="img" aria-labelledby="t d">
+  <title id="t">Nintendo 64 speed on PS5 hardware, before and after LUAp0rt 1.0's scheduling and renderer work</title>
+  <desc id="d">Game speed in video frames per second, where 60 is full speed. Ocarina of Time file select, Native: 50.8 before, 60.0 in LUAp0rt 1.0. Mortal Kombat 4 practice menu, Native: 47.8 before, 60.0 in 1.0. Super Mario 64 castle grounds, Native: full speed before and in 1.0 (59.9). Super Mario 64 at Enhanced 2x: 31.5 before, 45.5 in 1.0, which is still below full speed.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#070d27"/>
+      <stop offset="1" stop-color="#0b1230"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="560" rx="28" fill="url(#bg)"/>
+
+  <g font-family="'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif">
+    <text x="48" y="66" font-size="27" font-weight="700" fill="#ffffff">Nintendo 64 speed on PS5 hardware</text>
+    <text x="48" y="98" font-size="17" fill="#a9b7e6">The heaviest test scenes, before and after LUAp0rt 1.0's six-CPU scheduling and renderer work</text>
+
+    <!-- legend -->
+    <g font-size="16" fill="#e3e9ff">
+      <circle cx="968" cy="60" r="8" fill="#3d6a9a"/><text x="984" y="66">Before</text>
+      <circle cx="1078" cy="60" r="9" fill="#4cc9ff"/><text x="1095" y="66">LUAp0rt 1.0</text>
+    </g>
+
+    <!-- grid: x = 430 + 12 * speed -->
+    <g stroke="#8fa6ff" stroke-opacity="0.14" stroke-width="1">
+      <line x1="430" y1="140" x2="430" y2="470"/>
+      <line x1="610" y1="140" x2="610" y2="470"/>
+      <line x1="790" y1="140" x2="790" y2="470"/>
+      <line x1="970" y1="140" x2="970" y2="470"/>
+    </g>
+    <line x1="1150" y1="132" x2="1150" y2="470" stroke="#e3e9ff" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="5 6"/>
+    <text x="1150" y="124" font-size="15" font-weight="600" fill="#e3e9ff" text-anchor="middle">60 = full speed</text>
+    <g font-size="15" fill="#8d9acb" text-anchor="middle">
+      <text x="430" y="496">0</text>
+      <text x="610" y="496">15</text>
+      <text x="790" y="496">30</text>
+      <text x="970" y="496">45</text>
+      <text x="1150" y="496">60</text>
+    </g>
+    <text x="790" y="528" font-size="15" fill="#8d9acb" text-anchor="middle">Game speed (video frames per second)</text>
+
+    <!-- row 1: Ocarina of Time, 50.8 -> 60.0 -->
+    <g>
+      <text x="404" y="181" font-size="19" font-weight="700" fill="#ffffff" text-anchor="end">Ocarina of Time</text>
+      <text x="404" y="204" font-size="15" fill="#a9b7e6" text-anchor="end">file select  ·  Native</text>
+      <line x1="1040" y1="186" x2="1150" y2="186" stroke="#3d6a9a" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="1040" cy="186" r="10" fill="#3d6a9a" stroke="#0b1230" stroke-width="2"/>
+      <circle cx="1150" cy="186" r="12" fill="#4cc9ff" stroke="#0b1230" stroke-width="2"/>
+      <text x="1020" y="192" font-size="17" fill="#c9d3f7" text-anchor="end">50.8</text>
+      <text x="1172" y="193" font-size="19" font-weight="700" fill="#ffffff">60.0</text>
+    </g>
+
+    <!-- row 2: Mortal Kombat 4, 47.8 -> 60.0 -->
+    <g>
+      <text x="404" y="263" font-size="19" font-weight="700" fill="#ffffff" text-anchor="end">Mortal Kombat 4</text>
+      <text x="404" y="286" font-size="15" fill="#a9b7e6" text-anchor="end">practice menu  ·  Native</text>
+      <line x1="1004" y1="268" x2="1150" y2="268" stroke="#3d6a9a" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="1004" cy="268" r="10" fill="#3d6a9a" stroke="#0b1230" stroke-width="2"/>
+      <circle cx="1150" cy="268" r="12" fill="#4cc9ff" stroke="#0b1230" stroke-width="2"/>
+      <text x="984" y="274" font-size="17" fill="#c9d3f7" text-anchor="end">47.8</text>
+      <text x="1172" y="275" font-size="19" font-weight="700" fill="#ffffff">60.0</text>
+    </g>
+
+    <!-- row 3: Super Mario 64 Native, full speed before and after (59.9 in the release build's session) -->
+    <g>
+      <text x="404" y="345" font-size="19" font-weight="700" fill="#ffffff" text-anchor="end">Super Mario 64</text>
+      <text x="404" y="368" font-size="15" fill="#a9b7e6" text-anchor="end">castle grounds  ·  Native</text>
+      <circle cx="1149" cy="350" r="12" fill="#4cc9ff" stroke="#3d6a9a" stroke-width="4"/>
+      <text x="1126" y="356" font-size="17" fill="#c9d3f7" text-anchor="end">already full speed, and still is</text>
+      <text x="1172" y="357" font-size="19" font-weight="700" fill="#ffffff">59.9</text>
+    </g>
+
+    <!-- row 4: Super Mario 64 Enhanced 2x, 31.5 -> 45.5 -->
+    <g>
+      <text x="404" y="427" font-size="19" font-weight="700" fill="#ffffff" text-anchor="end">Super Mario 64</text>
+      <text x="404" y="450" font-size="15" fill="#a9b7e6" text-anchor="end">castle grounds  ·  Enhanced 2×</text>
+      <text x="404" y="472" font-size="15" font-weight="600" fill="#f5b942" text-anchor="end">faster, but not yet full speed</text>
+      <line x1="808" y1="432" x2="976" y2="432" stroke="#3d6a9a" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="808" cy="432" r="10" fill="#3d6a9a" stroke="#0b1230" stroke-width="2"/>
+      <circle cx="976" cy="432" r="12" fill="#4cc9ff" stroke="#0b1230" stroke-width="2"/>
+      <text x="788" y="438" font-size="17" fill="#c9d3f7" text-anchor="end">31.5</text>
+      <text x="998" y="439" font-size="19" font-weight="700" fill="#ffffff">45.5</text>
+    </g>
+  </g>
+</svg>

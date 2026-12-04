@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 330" width="1280" height="330" role="img" aria-labelledby="t d">
+  <title id="t">What using LUAp0rt is like</title>
+  <desc id="d">A polished frontend: one menu for every system. USB loading: your games live on a USB drive and are found automatically. Cover artwork, matched to your games by LUAp0rt Setup. Save mirroring: saves backed up to the drive, with a previous copy kept.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#050a1f"/>
+      <stop offset="1" stop-color="#0d1848"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="330" rx="28" fill="url(#bg)"/>
+
+  <g font-family="'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">
+    <g stroke="#8fa6ff" stroke-opacity="0.18" stroke-width="1.5">
+      <line x1="340" y1="64" x2="340" y2="266"/>
+      <line x1="640" y1="64" x2="640" y2="266"/>
+      <line x1="940" y1="64" x2="940" y2="266"/>
+    </g>
+
+    <!-- polished frontend: a screen with a row of tiles -->
+    <g transform="translate(190 108)" fill="none" stroke="#4cc9ff" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="-56" y="-38" width="112" height="76" rx="10"/>
+      <rect x="-40" y="-14" width="22" height="28" rx="4" fill="#4cc9ff" fill-opacity="0.9" stroke="none"/>
+      <rect x="-11" y="-14" width="22" height="28" rx="4" stroke-width="3.5"/>
+      <rect x="18" y="-14" width="22" height="28" rx="4" stroke-width="3.5"/>
+    </g>
+    <text x="190" y="204" font-size="24" font-weight="700" fill="#ffffff">Polished frontend</text>
+    <text x="190" y="236" font-size="16" fill="#a9b7e6">One menu for every system,</text>
+    <text x="190" y="258" font-size="16" fill="#a9b7e6">with its own music and sounds</text>
+
+    <!-- usb loading -->
+    <g transform="translate(490 108)" fill="none" stroke="#4cc9ff" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="-58" y="-24" width="82" height="48" rx="10"/>
+      <rect x="24" y="-15" width="34" height="30" rx="3"/>
+      <line x1="37" y1="-5" x2="46" y2="-5"/>
+      <line x1="37" y1="6" x2="46" y2="6"/>
+      <circle cx="-34" cy="0" r="5" fill="#4cc9ff" stroke="none"/>
+    </g>
+    <text x="490" y="204" font-size="24" font-weight="700" fill="#ffffff">USB loading</text>
+    <text x="490" y="236" font-size="16" fill="#a9b7e6">Your games live on a USB drive</text>
+    <text x="490" y="258" font-size="16" fill="#a9b7e6">and are found automatically</text>
+
+    <!-- artwork: a framed picture -->
+    <g transform="translate(790 108)" fill="none" stroke="#4cc9ff" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="-44" y="-40" width="88" height="80" rx="10"/>
+      <circle cx="18" cy="-14" r="8" fill="#4cc9ff" stroke="none"/>
+      <path d="M-34 26 L-10 -2 L8 16 L20 6 L34 26"/>
+    </g>
+    <text x="790" y="204" font-size="24" font-weight="700" fill="#ffffff">Cover artwork</text>
+    <text x="790" y="236" font-size="16" fill="#a9b7e6">Matched to your games</text>
+    <text x="790" y="258" font-size="16" fill="#a9b7e6">by LUAp0rt Setup</text>
+
+    <!-- save mirroring: one card copied to another -->
+    <g transform="translate(1090 108)" fill="none" stroke="#4cc9ff" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="-62" y="-30" width="46" height="60" rx="8"/>
+      <rect x="16" y="-30" width="46" height="60" rx="8" stroke="#3ddc97"/>
+      <path d="M-8 0 H8 M2 -6 L8 0 L2 6"/>
+      <path d="M28 2 l8 8 l14 -17" stroke="#3ddc97"/>
+    </g>
+    <text x="1090" y="204" font-size="24" font-weight="700" fill="#ffffff">Save mirroring</text>
+    <text x="1090" y="236" font-size="16" fill="#a9b7e6">Saves backed up to the drive,</text>
+    <text x="1090" y="258" font-size="16" fill="#a9b7e6">with a previous copy kept</text>
+  </g>
+</svg>

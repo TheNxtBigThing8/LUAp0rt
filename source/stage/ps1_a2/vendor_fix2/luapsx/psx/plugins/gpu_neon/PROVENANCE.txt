@@ -1,0 +1,18 @@
+Upstream copy of PCSX-ReARMed plugins/gpu_neon (GPL-2.0-or-later, same licence as the vendored LuaPSX/PCSX-ReARMed subset)
+source: https://github.com/libretro/pcsx_rearmed  commit 5c79cf9cd846b0a20e8ea439fc07b182fb763adc (2026-08-02)
+why this commit: the vendored LuaPSX plugins/gpulib/gpu.c and gpu.h are byte-identical (CRLF->LF) to this commit; vout_pl.c to 4bcdc006, unchanged up to it
+copied unchanged: psx_gpu_if.c + psx_gpu/ C sources and headers (no ARM assembly, no tests)
+
+2c4fc0e2929a10a57691971818944e78f511145a04a642f89f1fe125adb5bf17  ./psx_gpu/common.h
+e9fac6d6fc7de963cf2d67c46c8472c97aa9296d6ae22ed5239d3d73df27dfbf  ./psx_gpu/psx_gpu.c
+844e32488d03afbbdcbdf11e44a5512571f625bf4648140ecc182b8b8c982115  ./psx_gpu/psx_gpu.h
+6c4bb5650c7cc4452e3614ae30166e7ca4120924ed5e85462e5ebe827aee8421  ./psx_gpu/psx_gpu_4x.c
+bcc8f572aa0bd8a54d4175b47f92e3d7578c26df3ce7f996bdff119811c823c5  ./psx_gpu/psx_gpu_main.c
+dc6d4856c83ee91677699c9286b73f68eaabe03c89614ff981505e775bc27195  ./psx_gpu/psx_gpu_offsets.h
+06fde372a8ef45a32b0314b87a634c2b422a92f81ffbd97b67e8a88f41bfcc94  ./psx_gpu/psx_gpu_parse.c
+9bd06f2507d2073bba36160671c0ccd48d0835793418c8992b1456cd9703778e  ./psx_gpu/psx_gpu_simd.c
+2d92164ec7c323fc55d9d7bab91ccc9ad211621a0d713f2d26e1134eee40a36e  ./psx_gpu/psx_gpu_simd.h
+160ab275ab7f30a99e68d40ca94d53c4816444209df09c1fa0958d4981471cd4  ./psx_gpu/psx_gpu_standard.c
+3e2994c6bc4f2bb5ea81ce97eddff2bedfc849c927b8e486ac9d9b389b2b0ca6  ./psx_gpu/vector_ops.h
+dc837322485da49a32d6bf11e7c413f73dbe120c81503c4ba70fd114bfcc3e45  ./psx_gpu/vector_types.h
+fd9bf4e7a50a51c239032aec9ab79d6040da5619838897cfbadd9b994d2d20a9  ./psx_gpu_if.c

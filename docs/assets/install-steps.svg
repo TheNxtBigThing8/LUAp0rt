@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 380" width="1280" height="380" role="img" aria-labelledby="t d">
+  <title id="t">Three steps to play</title>
+  <desc id="d">Step 1: connect a USB drive to your PC. Step 2: run LUAp0rt Setup and add your games. Step 3: plug the drive into your PS5 and start LUAp0rt.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#050a1f"/>
+      <stop offset="1" stop-color="#0d1848"/>
+    </linearGradient>
+    <linearGradient id="cardg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#16225a"/>
+      <stop offset="1" stop-color="#101a48"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="380" rx="28" fill="url(#bg)"/>
+
+  <g font-family="'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif">
+    <!-- step 1 -->
+    <g transform="translate(40 40)">
+      <rect width="368" height="300" rx="20" fill="url(#cardg)" stroke="#2b3c8a"/>
+      <circle cx="46" cy="46" r="24" fill="#4cc9ff"/>
+      <text x="46" y="55" font-size="26" font-weight="800" fill="#06102e" text-anchor="middle">1</text>
+      <!-- usb stick -->
+      <g transform="translate(184 118)" fill="none" stroke="#4cc9ff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+        <rect x="-62" y="-26" width="88" height="52" rx="10" fill="#0c1640"/>
+        <rect x="26" y="-17" width="38" height="34" rx="3" fill="#0c1640"/>
+        <line x1="40" y1="-6" x2="50" y2="-6"/>
+        <line x1="40" y1="6" x2="50" y2="6"/>
+        <circle cx="-38" cy="0" r="5" fill="#4cc9ff" stroke="none"/>
+      </g>
+      <text x="184" y="208" font-size="27" font-weight="700" fill="#ffffff" text-anchor="middle">Connect a USB drive</text>
+      <text x="184" y="244" font-size="20" fill="#a9b7e6" text-anchor="middle">Plug it into your Windows PC.</text>
+      <text x="184" y="272" font-size="20" fill="#a9b7e6" text-anchor="middle">exFAT or FAT32.</text>
+    </g>
+    <path d="M420 190 h16 m-8 -8 l8 8 l-8 8" fill="none" stroke="#4cc9ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- step 2 -->
+    <g transform="translate(456 40)">
+      <rect width="368" height="300" rx="20" fill="url(#cardg)" stroke="#2b3c8a"/>
+      <circle cx="46" cy="46" r="24" fill="#4cc9ff"/>
+      <text x="46" y="55" font-size="26" font-weight="800" fill="#06102e" text-anchor="middle">2</text>
+      <!-- setup window with a checklist -->
+      <g transform="translate(184 116)" fill="none" stroke="#4cc9ff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+        <rect x="-62" y="-44" width="124" height="88" rx="10" fill="#0c1640"/>
+        <line x1="-62" y1="-22" x2="62" y2="-22"/>
+        <path d="M-44 -4 l6 6 l10 -11" stroke="#3ddc97"/>
+        <line x1="-14" y1="-2" x2="42" y2="-2" stroke-opacity="0.7"/>
+        <path d="M-44 22 l6 6 l10 -11" stroke="#3ddc97"/>
+        <line x1="-14" y1="24" x2="30" y2="24" stroke-opacity="0.7"/>
+      </g>
+      <text x="184" y="208" font-size="27" font-weight="700" fill="#ffffff" text-anchor="middle">Run LUAp0rt Setup</text>
+      <text x="184" y="244" font-size="20" fill="#a9b7e6" text-anchor="middle">It prepares the drive, copies your</text>
+      <text x="184" y="272" font-size="20" fill="#a9b7e6" text-anchor="middle">games and finds their covers.</text>
+    </g>
+    <path d="M836 190 h16 m-8 -8 l8 8 l-8 8" fill="none" stroke="#4cc9ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- step 3 -->
+    <g transform="translate(872 40)">
+      <rect width="368" height="300" rx="20" fill="url(#cardg)" stroke="#2b3c8a"/>
+      <circle cx="46" cy="46" r="24" fill="#4cc9ff"/>
+      <text x="46" y="55" font-size="26" font-weight="800" fill="#06102e" text-anchor="middle">3</text>
+      <!-- a TV showing "play" -->
+      <g transform="translate(184 112)" fill="none" stroke="#4cc9ff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+        <rect x="-66" y="-42" width="132" height="78" rx="10" fill="#0c1640"/>
+        <line x1="-26" y1="50" x2="26" y2="50"/>
+        <path d="M-10 -20 l26 17 l-26 17 z" fill="#4cc9ff"/>
+      </g>
+      <text x="184" y="208" font-size="27" font-weight="700" fill="#ffffff" text-anchor="middle">Play on your PS5</text>
+      <text x="184" y="244" font-size="20" fill="#a9b7e6" text-anchor="middle">Plug the drive into the console</text>
+      <text x="184" y="272" font-size="20" fill="#a9b7e6" text-anchor="middle">and start LUAp0rt from the PC.</text>
+    </g>
+  </g>
+</svg>

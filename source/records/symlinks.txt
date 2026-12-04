@@ -1,0 +1,6 @@
+# symbolic links in the build trees (the archive stores each file once, under its real location)
+$HOME/.luaport_rtshim/LUAp0rtRuntimePOC -> $RESEARCH/LUAp0rtRuntimePOC
+$HOME/luaport_exp/ps1_a2/ws/native/consumers/snes_lakesnes -> $WS/native/consumers/snes_lakesnes
+$HOME/luaport_exp/ps1_a2/ws/native/include -> $WS/native/include
+$HOME/luaport_exp/ps1_a2/ws/native/runtime_patch -> $WS/native/runtime_patch
+$HOME/luaport_exp/v1_c4_gba/st/native/consumers/gba_m16c -> $WS/native/consumers/gba_m16c

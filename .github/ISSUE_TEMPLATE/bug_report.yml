@@ -1,0 +1,74 @@
+name: Bug report
+description: Something in LUAp0rt does not work the way the guides say it should.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for the report. Please check [Known limitations](https://github.com/TheNxtBigThing8/LUAp0rt/blob/main/docs/KNOWN_LIMITATIONS.md) first.
+
+        **Do not attach or link games, BIOS files or console firmware. Remove network addresses, user names and folder paths from anything you paste.**
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where is the problem?
+      options:
+        - LUAp0rt Setup (on the PC)
+        - Starting LUAp0rt (Start_LUAp0rt.bat)
+        - The menu (frontend)
+        - Game Boy Advance
+        - Super Nintendo
+        - PlayStation
+        - Nintendo 64
+        - Saves or save backups
+        - Building from source
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you do?
+      description: Step by step, so that someone else can do the same.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened instead?
+      description: What was on the TV or in the window, including any message or code number.
+    validations:
+      required: true
+  - type: input
+    id: game
+    attributes:
+      label: Game and graphics mode, if a game is involved
+      placeholder: "Name of the game, Native or Enhanced 2x"
+  - type: textarea
+    id: setup
+    attributes:
+      label: Your setup
+      value: |
+        - LUAp0rt version: 1.0
+        - PS5 system software:
+        - Host application and Lua loader:
+        - USB drive (type and format, for example USB SSD, exFAT):
+        - Windows version:
+    validations:
+      required: true
+  - type: dropdown
+    id: often
+    attributes:
+      label: How often does it happen?
+      options:
+        - Every time
+        - Sometimes
+        - It happened once
+    validations:
+      required: true

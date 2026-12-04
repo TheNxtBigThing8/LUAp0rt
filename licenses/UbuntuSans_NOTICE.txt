@@ -1,0 +1,13 @@
+Ubuntu Sans -- the font the letters in LUAp0rt's interface pack (assets/luaport_assets.pak) are drawn from
+
+The pack holds bitmaps of these letters (font_title, font_tile, font_ui, font_small), made by LUAp0rt's generator
+mkassets.py. The font file itself is not included.
+
+From the font file (UbuntuSans[wdth,wght].ttf, version 1.006, as installed by Ubuntu's fonts-ubuntu package):
+  Copyright 2011, 2022, 2023 Canonical Ltd. Licensed under the Ubuntu Font Licence 1.0
+  Designer / manufacturer: Dalton Maag Ltd
+  Licence: Licensed under the Ubuntu Font Licence 1.0.  https://ubuntu.com/legal/font-licence
+  Trademark: Ubuntu and Canonical are registered trademarks of Canonical Ltd.
+
+The licence text: UFL-1.0.txt in this folder.
+LUAp0rt is not affiliated with or endorsed by Canonical Ltd. or Dalton Maag Ltd.

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 340" width="1280" height="340" role="img" aria-labelledby="t d">
+  <title id="t">LUAp0rt project evolution</title>
+  <desc id="d">September 2026: LUAp0rt GBA v0.0.1, Game Boy Advance on the PS5 with persistent saves. v0.1.0: a Windows desktop launcher. v0.2.0: launcher 2.0. December 2026: LUAp0rt 1.0, the platform: one runtime, four systems, a unified frontend and USB game libraries.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#050a1f"/>
+      <stop offset="1" stop-color="#0d1848"/>
+    </linearGradient>
+    <linearGradient id="line" gradientUnits="userSpaceOnUse" x1="120" y1="96" x2="1080" y2="96">
+      <stop offset="0" stop-color="#3d6a9a"/>
+      <stop offset="1" stop-color="#4cc9ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="340" rx="28" fill="url(#bg)"/>
+
+  <g font-family="'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif">
+    <line x1="120" y1="96" x2="1080" y2="96" stroke="url(#line)" stroke-width="4" stroke-linecap="round"/>
+
+    <!-- v0.0.1 -->
+    <g transform="translate(40 0)">
+      <circle cx="130" cy="96" r="11" fill="#0b1440" stroke="#5f8fc4" stroke-width="4"/>
+      <text x="130" y="56" font-size="15" font-weight="700" fill="#8fa6ff" text-anchor="middle" letter-spacing="1">SEPTEMBER 2026</text>
+      <rect x="0" y="130" width="260" height="170" rx="16" fill="#101a48" stroke="#2b3c8a"/>
+      <text x="22" y="168" font-size="22" font-weight="700" fill="#ffffff">v0.0.1</text>
+      <text x="22" y="196" font-size="17" font-weight="600" fill="#c9d3f7">LUAp0rt GBA</text>
+      <text x="22" y="230" font-size="15" fill="#a9b7e6">Game Boy Advance on the</text>
+      <text x="22" y="252" font-size="15" fill="#a9b7e6">PS5, with persistent saves.</text>
+      <text x="22" y="274" font-size="15" fill="#a9b7e6">The runtime's first emulator.</text>
+    </g>
+
+    <!-- v0.1.0 -->
+    <g transform="translate(320 0)">
+      <circle cx="130" cy="96" r="11" fill="#0b1440" stroke="#5f8fc4" stroke-width="4"/>
+      <rect x="0" y="130" width="260" height="170" rx="16" fill="#101a48" stroke="#2b3c8a"/>
+      <text x="22" y="168" font-size="22" font-weight="700" fill="#ffffff">v0.1.0</text>
+      <text x="22" y="196" font-size="17" font-weight="600" fill="#c9d3f7">Desktop launcher</text>
+      <text x="22" y="230" font-size="15" fill="#a9b7e6">A Windows app that sends</text>
+      <text x="22" y="252" font-size="15" fill="#a9b7e6">games and starts the</text>
+      <text x="22" y="274" font-size="15" fill="#a9b7e6">emulator with one button.</text>
+    </g>
+
+    <!-- v0.2.0 -->
+    <g transform="translate(600 0)">
+      <circle cx="130" cy="96" r="11" fill="#0b1440" stroke="#5f8fc4" stroke-width="4"/>
+      <rect x="0" y="130" width="260" height="170" rx="16" fill="#101a48" stroke="#2b3c8a"/>
+      <text x="22" y="168" font-size="22" font-weight="700" fill="#ffffff">v0.2.0</text>
+      <text x="22" y="196" font-size="17" font-weight="600" fill="#c9d3f7">Launcher 2.0</text>
+      <text x="22" y="230" font-size="15" fill="#a9b7e6">Console listings, batch</text>
+      <text x="22" y="252" font-size="15" fill="#a9b7e6">transfers and a faster</text>
+      <text x="22" y="274" font-size="15" fill="#a9b7e6">start.</text>
+    </g>
+
+    <!-- v1.0 -->
+    <g transform="translate(880 0)">
+      <circle cx="200" cy="96" r="16" fill="#4cc9ff" stroke="#0b1440" stroke-width="4"/>
+      <text x="200" y="56" font-size="15" font-weight="700" fill="#4cc9ff" text-anchor="middle" letter-spacing="1">DECEMBER 2026</text>
+      <rect x="0" y="130" width="360" height="170" rx="16" fill="#16306e" stroke="#4cc9ff" stroke-width="2"/>
+      <text x="22" y="168" font-size="22" font-weight="800" fill="#ffffff">v1.0</text>
+      <text x="22" y="196" font-size="17" font-weight="700" fill="#4cc9ff">LUAp0rt, the platform</text>
+      <text x="22" y="230" font-size="15" fill="#dbe4ff">One runtime, four systems, a unified</text>
+      <text x="22" y="252" font-size="15" fill="#dbe4ff">frontend, USB game libraries, artwork,</text>
+      <text x="22" y="274" font-size="15" fill="#dbe4ff">save backups and a public source build.</text>
+    </g>
+  </g>
+</svg>

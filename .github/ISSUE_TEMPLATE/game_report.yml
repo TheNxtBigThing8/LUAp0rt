@@ -1,0 +1,72 @@
+name: Game report
+description: Tell us how a game runs in LUAp0rt. Short and honest is best.
+labels: ["game report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Reports from real consoles help everyone. **Do not attach or link games, BIOS files or console firmware.**
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options:
+        - Game Boy Advance
+        - Super Nintendo
+        - PlayStation
+        - Nintendo 64
+    validations:
+      required: true
+  - type: input
+    id: game
+    attributes:
+      label: Game
+      description: The game's name and region.
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Graphics mode
+      options:
+        - Native
+        - Enhanced 2x
+        - Not applicable
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: How does it run?
+      options:
+        - Plays well
+        - Plays with problems
+        - Starts, but cannot be played
+        - Does not start
+    validations:
+      required: true
+  - type: checkboxes
+    id: details
+    attributes:
+      label: What did you notice?
+      options:
+        - label: Full speed
+        - label: Clean sound
+        - label: Picture looks right
+        - label: Saving works
+        - label: I left the game with L1 + R1 + L2 + R2 and the menu came back
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Where problems appear, any message or code number, how long you played.
+  - type: textarea
+    id: setup
+    attributes:
+      label: Your setup
+      value: |
+        - LUAp0rt version: 1.0
+        - PS5 system software:
+        - Host application and Lua loader:
+    validations:
+      required: true
